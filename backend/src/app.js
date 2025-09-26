@@ -1,0 +1,210 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
+const path = require('path');
+const mongoose = require('mongoose');
+
+const connectDB = require('./config/database');
+const config = require('./config/config');
+
+// Import routes (mirrored inside backend/src)
+const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
+const locationRoutes = require('./routes/locations');
+const departmentRoutes = require('./routes/departments');
+const uploadRoutes = require('./routes/uploads');
+const contactRoutes = require('./routes/contact');
+
+// Create Express app
+const app = express();
+
+// Connect to database (ok for serverless, driver manages pooling)
+console.log('🚀 Starting database connection...');
+connectDB().then(() => {
+  console.log('✅ Database connection process completed');
+}).catch((error) => {
+  console.error('❌ Database connection failed:', error);
+});
+
+// Security middleware with custom CSP
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  contentSecurityPolicy: {
+    useDefaults: true,
+    directives: {
+      "default-src": ["'self'"],
+      "img-src": ["'self'", "data:", "https:", "https://images.pexels.com", "https://res.cloudinary.com"],
+      "media-src": ["'self'", "data:", "https:", "https://res.cloudinary.com"],
+      "script-src": ["'self'", "'unsafe-inline'"],
+      "style-src": ["'self'", "'unsafe-inline'"]
+    },
+  },
+}));
+
+// CORS configuration
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow non-browser requests
+    if (!origin) return callback(null, true);
+
+    // Allow all in development
+    if (config.nodeEnv === 'development') {
+      return callback(null, true);
+    }
+
+    // Compute allowed origins
+    const allowedOrigins = [
+      config.frontendUrl,
+      'http://localhost:3000',
+      'http://localhost:5173',
+      'http://localhost:5174',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:5174',
+      'http://localhost:5000'
+    ];
+
+    // Include Vercel deployment URL if available
+    if (process.env.VERCEL_URL) {
+      const vercelHttps = `https://${process.env.VERCEL_URL}`;
+      const vercelHttp = `http://${process.env.VERCEL_URL}`;
+      allowedOrigins.push(vercelHttps, vercelHttp);
+    }
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+}));
+
+// Handle CORS rejections with a clear 403 JSON (especially in serverless)
+app.use((err, req, res, next) => {
+  if (err && err.message === 'Not allowed by CORS') {
+    return res.status(403).json({ success: false, message: 'CORS: Origin not allowed', statusCode: 403 });
+  }
+  next(err);
+});
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: config.rateLimitWindowMs,
+  max: config.rateLimitMaxRequests,
+  message: {
+    success: false,
+    message: 'Too many requests from this IP, please try again later.',
+    statusCode: 429
+  }
+});
+app.use('/api/', limiter);
+
+// Body parsing middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Logging middleware
+if (config.nodeEnv === 'development') {
+  app.use(morgan('dev'));
+} else {
+  app.use(morgan('combined'));
+}
+
+// Serve uploads for dev/local only
+app.use('/uploads', express.static(path.join(__dirname, '..', '..', 'uploads')));
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Campus Navigation API is running',
+    timestamp: new Date().toISOString(),
+    environment: config.nodeEnv,
+    database: {
+      connected: mongoose.connection.readyState === 1,
+      state: mongoose.connection.readyState,
+      host: mongoose.connection.host || 'Not connected'
+    },
+    config: {
+      hasJwtSecret: !!config.jwtSecret,
+      hasMongoUri: !!config.mongodbUri,
+      nodeEnv: config.nodeEnv,
+      isVercel: !!process.env.VERCEL
+    }
+  });
+});
+
+// Root message
+app.get('/', (req, res) => {
+  res.send('Server is live');
+});
+
+// Database test endpoint
+app.get('/test-db', async (req, res) => {
+  try {
+    const mongoose = require('mongoose');
+    const User = require('./models/User');
+
+    const dbStatus = {
+      connectionState: mongoose.connection.readyState,
+      connectionStates: {
+        0: 'disconnected',
+        1: 'connected',
+        2: 'connecting',
+        3: 'disconnecting'
+      },
+      host: mongoose.connection.host,
+      name: mongoose.connection.name,
+      port: mongoose.connection.port
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      // Test a simple query
+      const userCount = await User.countDocuments();
+      dbStatus.userCount = userCount;
+      dbStatus.status = 'Database connected and working';
+    } else {
+      dbStatus.status = 'Database not connected';
+    }
+
+    res.json({
+      success: true,
+      message: 'Database test completed',
+      database: dbStatus,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Database test failed',
+      error: error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+// API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/locations', locationRoutes);
+app.use('/api/departments', departmentRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/contact', contactRoutes);
+
+// API 404 handler for remaining API routes
+app.use('/api/*', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'API route not found',
+    statusCode: 404
+  });
+});
+
+module.exports = app;
+
+
