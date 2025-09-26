@@ -20,8 +20,8 @@ const connectDB = async () => {
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 10000, // 10 seconds timeout
-      connectTimeoutMS: 10000, // 10 seconds timeout
+      serverSelectionTimeoutMS: 60000, // 10 seconds timeout
+      connectTimeoutMS: 60000, // 10 seconds timeout
       maxPoolSize: 10, // Maintain up to 10 socket connections
       serverApi: {
         version: '1',
