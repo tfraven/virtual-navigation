@@ -32,7 +32,6 @@ const connectDB = async () => {
       },
       // Additional options for serverless
       bufferCommands: false, // Disable mongoose buffering
-      bufferMaxEntries: 0, // Disable mongoose buffering
     });
     
     console.log(`✅ MongoDB Connected successfully!`);
