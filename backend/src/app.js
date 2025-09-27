@@ -27,20 +27,47 @@ app.set('trust proxy', 1);
 // Database connection state tracking
 let dbConnectionReady = false;
 
-// Connect to database (ok for serverless, driver manages pooling)
-console.log('🚀 Starting database connection...');
-connectDB().then(() => {
-  console.log('✅ Database connection process completed');
-  dbConnectionReady = true;
-}).catch((error) => {
-  console.error('❌ Database connection failed:', error);
-  dbConnectionReady = false;
-});
+// Connect to database with retry logic for serverless
+const initializeDatabase = async () => {
+  console.log('🚀 Starting database connection...');
+  
+  try {
+    await connectDB();
+    console.log('✅ Database connection process completed');
+    dbConnectionReady = true;
+  } catch (error) {
+    console.error('❌ Database connection failed:', error);
+    dbConnectionReady = false;
+    
+    // In serverless, we'll try to connect on each request if needed
+    if (process.env.VERCEL) {
+      console.log('🔄 Serverless mode: Will retry connection on each request');
+    }
+  }
+};
 
-// Database connection middleware
-const checkDatabaseConnection = (req, res, next) => {
+// Initialize database connection
+initializeDatabase();
+
+// Database connection middleware with retry logic for serverless
+const checkDatabaseConnection = async (req, res, next) => {
+  // If already connected, proceed
   if (mongoose.connection.readyState === 1) {
     return next();
+  }
+  
+  // In serverless environment, try to reconnect
+  if (process.env.VERCEL && mongoose.connection.readyState === 0) {
+    console.log('🔄 Serverless: Attempting to reconnect to database...');
+    try {
+      await connectDB();
+      if (mongoose.connection.readyState === 1) {
+        console.log('✅ Database reconnected successfully');
+        return next();
+      }
+    } catch (error) {
+      console.error('❌ Database reconnection failed:', error);
+    }
   }
   
   console.log(`❌ Database not ready. State: ${mongoose.connection.readyState}`);
@@ -242,12 +269,12 @@ app.get('/test-db', async (req, res) => {
 });
 
 // API routes with database connection check
-app.use('/api/auth', checkDatabaseConnection, authRoutes);
-app.use('/api/users', checkDatabaseConnection, userRoutes);
+app.use('/api/auth', (req, res, next) => checkDatabaseConnection(req, res, next), authRoutes);
+app.use('/api/users', (req, res, next) => checkDatabaseConnection(req, res, next), userRoutes);
 app.use('/api/locations', locationRoutes); // GET routes don't need DB check
 app.use('/api/departments', departmentRoutes); // GET routes don't need DB check
-app.use('/api/uploads', checkDatabaseConnection, uploadRoutes);
-app.use('/api/contact', checkDatabaseConnection, contactRoutes);
+app.use('/api/uploads', (req, res, next) => checkDatabaseConnection(req, res, next), uploadRoutes);
+app.use('/api/contact', (req, res, next) => checkDatabaseConnection(req, res, next), contactRoutes);
 
 // API 404 handler for remaining API routes
 app.use('/api/*', (req, res) => {

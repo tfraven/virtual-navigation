@@ -14,30 +14,50 @@ const connectDB = async () => {
       console.log('📝 Available environment variables:', Object.keys(process.env).filter(key => key.includes('MONGO') || key.includes('DB')));
       return;
     }
+
+    // If already connected, return
+    if (mongoose.connection.readyState === 1) {
+      console.log('✅ Already connected to database');
+      return;
+    }
     
     console.log('🔗 Connecting to MongoDB with URI:', process.env.MONGODB_URI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
     
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 30000, // 30 seconds timeout (reduced for serverless)
-      connectTimeoutMS: 30000, // 30 seconds timeout (reduced for serverless)
-      maxPoolSize: 5, // Reduced for serverless (Vercel has memory limits)
-      minPoolSize: 1, // Minimum connections
-      maxIdleTimeMS: 30000, // Close connections after 30 seconds of inactivity
+      serverSelectionTimeoutMS: 10000, // 10 seconds timeout for serverless
+      connectTimeoutMS: 10000, // 10 seconds timeout for serverless
+      maxPoolSize: 1, // Single connection for serverless
+      minPoolSize: 0, // No minimum connections
+      maxIdleTimeMS: 10000, // Close connections after 10 seconds
       serverApi: {
         version: '1',
         strict: false,
         deprecationErrors: true,
       },
-      // Additional options for serverless
+      // Serverless optimizations
       bufferCommands: false, // Disable mongoose buffering
+      // Force close connections on process exit
+      retryWrites: true,
+      w: 'majority',
     });
     
     console.log(`✅ MongoDB Connected successfully!`);
     console.log(`📍 Host: ${conn.connection.host}`);
     console.log(`🗄️  Database: ${conn.connection.name}`);
     console.log(`🔌 Ready State: ${conn.connection.readyState}`);
+    
+    // Set up connection event handlers
+    mongoose.connection.on('disconnected', () => {
+      console.log('⚠️  MongoDB disconnected');
+    });
+    
+    mongoose.connection.on('reconnected', () => {
+      console.log('✅ MongoDB reconnected');
+    });
+    
+    mongoose.connection.on('error', (error) => {
+      console.error('❌ MongoDB connection error:', error);
+    });
     
     // Test the connection with a simple query
     const testResult = await mongoose.connection.db.admin().ping();
