@@ -1,7 +1,19 @@
 import axios from 'axios';
 
+// Determine API URL based on environment
+const getApiUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (import.meta.env.PROD && window.location.hostname.includes('vercel.app')) {
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || 'https://atleast-khaki.vercel.app';
+    return `${backendUrl}/api`;
+  }
+  return 'http://localhost:5000/api';
+};
+
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: getApiUrl(),
 });
 
 // Add JWT token automatically

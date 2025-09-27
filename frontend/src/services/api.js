@@ -1,6 +1,24 @@
 import axios from 'axios';
 
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+// Determine API URL based on environment
+const getApiUrl = () => {
+  // If VITE_API_URL is set, use it
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  
+  // If we're on Vercel (production), try to detect backend URL
+  if (import.meta.env.PROD && window.location.hostname.includes('vercel.app')) {
+    // Try to get backend URL from environment or use a default pattern
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || 'https://atleast-khaki.vercel.app';
+    return `${backendUrl}/api`;
+  }
+  
+  // Default to localhost for development
+  return "http://localhost:5000/api";
+};
+
+export const API_URL = getApiUrl();
 export const API_BASE_URL = API_URL.replace(/\/$/, '').replace(/\/api$/, '');
 
 const api = axios.create({

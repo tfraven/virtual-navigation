@@ -67,10 +67,10 @@ app.use(helmet({
   },
 }));
 
-// CORS configuration
+// CORS configuration - Dynamic for Vercel deployments
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow non-browser requests
+    // Allow non-browser requests (like Postman, curl, etc.)
     if (!origin) return callback(null, true);
 
     // Allow all in development
@@ -78,9 +78,10 @@ app.use(cors({
       return callback(null, true);
     }
 
-    // Compute allowed origins
+    // Compute allowed origins - handle both single URL and comma-separated URLs
+    const frontendUrls = config.frontendUrl ? config.frontendUrl.split(',').map(url => url.trim()) : [];
     const allowedOrigins = [
-      config.frontendUrl,
+      ...frontendUrls,
       'http://localhost:3000',
       'http://localhost:5173',
       'http://localhost:5174',
@@ -96,10 +97,33 @@ app.use(cors({
       allowedOrigins.push(vercelHttps, vercelHttp);
     }
 
+    // Include frontend URL from environment if set
+    if (process.env.FRONTEND_VERCEL_URL) {
+      allowedOrigins.push(process.env.FRONTEND_VERCEL_URL);
+    }
+
+    // Allow any Vercel app URL (for dynamic deployments)
+    if (origin.includes('.vercel.app')) {
+      console.log('CORS: Allowing Vercel app:', origin);
+      return callback(null, true);
+    }
+
+    // Allow any localhost for development
+    if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
+      return callback(null, true);
+    }
+
+    // Check if origin is in allowed list
     if (allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
+    console.log('CORS: Origin not allowed:', {
+      origin,
+      allowedOrigins,
+      timestamp: new Date().toISOString()
+    });
+    
     return callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
