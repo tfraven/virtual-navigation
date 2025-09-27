@@ -73,9 +73,9 @@ const Footer = () => {
                   href="https://sau.edu.pk"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-300 hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300"
-                >
-                  Official Website
+                  >
+                 <span className="text-gray-300 hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300"
+                > Official Website </span>
                 </a>
               </li>
               <li>

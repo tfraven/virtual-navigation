@@ -20,14 +20,19 @@ const connectDB = async () => {
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 60000, // 10 seconds timeout
-      connectTimeoutMS: 60000, // 10 seconds timeout
-      maxPoolSize: 10, // Maintain up to 10 socket connections
+      serverSelectionTimeoutMS: 30000, // 30 seconds timeout (reduced for serverless)
+      connectTimeoutMS: 30000, // 30 seconds timeout (reduced for serverless)
+      maxPoolSize: 5, // Reduced for serverless (Vercel has memory limits)
+      minPoolSize: 1, // Minimum connections
+      maxIdleTimeMS: 30000, // Close connections after 30 seconds of inactivity
       serverApi: {
         version: '1',
         strict: false,
         deprecationErrors: true,
-      }
+      },
+      // Additional options for serverless
+      bufferCommands: false, // Disable mongoose buffering
+      bufferMaxEntries: 0, // Disable mongoose buffering
     });
     
     console.log(`✅ MongoDB Connected successfully!`);

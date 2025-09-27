@@ -33,12 +33,7 @@ const login = async (req, res) => {
       return res.status(400).json(formatErrorResponse('Email and password are required', 400));
     }
     
-    // Check database connection first
-    const mongoose = require('mongoose');
-    if (mongoose.connection.readyState !== 1) {
-      console.error('❌ Database not connected. Ready state:', mongoose.connection.readyState);
-      return res.status(503).json(formatErrorResponse('Database connection not available. Please try again later.', 503));
-    }
+    // Database connection is now checked at middleware level
     
     console.log('Looking up user:', email);
     const user = await User.findOne({ email }).select('+password');

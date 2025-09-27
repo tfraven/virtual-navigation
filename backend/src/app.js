@@ -21,13 +21,36 @@ const contactRoutes = require('./routes/contact');
 // Create Express app
 const app = express();
 
+// Trust proxy for Vercel deployment (fixes rate limiting X-Forwarded-For header error)
+app.set('trust proxy', 1);
+
+// Database connection state tracking
+let dbConnectionReady = false;
+
 // Connect to database (ok for serverless, driver manages pooling)
 console.log('🚀 Starting database connection...');
 connectDB().then(() => {
   console.log('✅ Database connection process completed');
+  dbConnectionReady = true;
 }).catch((error) => {
   console.error('❌ Database connection failed:', error);
+  dbConnectionReady = false;
 });
+
+// Database connection middleware
+const checkDatabaseConnection = (req, res, next) => {
+  if (mongoose.connection.readyState === 1) {
+    return next();
+  }
+  
+  console.log(`❌ Database not ready. State: ${mongoose.connection.readyState}`);
+  return res.status(503).json({
+    success: false,
+    message: 'Database connection not available. Please try again later.',
+    statusCode: 503,
+    databaseState: mongoose.connection.readyState
+  });
+};
 
 // Security middleware with custom CSP
 app.use(helmet({
@@ -92,7 +115,7 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
-// Rate limiting
+// Rate limiting - optimized for Vercel deployment
 const limiter = rateLimit({
   windowMs: config.rateLimitWindowMs,
   max: config.rateLimitMaxRequests,
@@ -100,6 +123,12 @@ const limiter = rateLimit({
     success: false,
     message: 'Too many requests from this IP, please try again later.',
     statusCode: 429
+  },
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+  // Skip rate limiting for health checks
+  skip: (req) => {
+    return req.path === '/health' || req.path === '/';
   }
 });
 app.use('/api/', limiter);
@@ -188,13 +217,13 @@ app.get('/test-db', async (req, res) => {
   }
 });
 
-// API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/locations', locationRoutes);
-app.use('/api/departments', departmentRoutes);
-app.use('/api/uploads', uploadRoutes);
-app.use('/api/contact', contactRoutes);
+// API routes with database connection check
+app.use('/api/auth', checkDatabaseConnection, authRoutes);
+app.use('/api/users', checkDatabaseConnection, userRoutes);
+app.use('/api/locations', locationRoutes); // GET routes don't need DB check
+app.use('/api/departments', departmentRoutes); // GET routes don't need DB check
+app.use('/api/uploads', checkDatabaseConnection, uploadRoutes);
+app.use('/api/contact', checkDatabaseConnection, contactRoutes);
 
 // API 404 handler for remaining API routes
 app.use('/api/*', (req, res) => {

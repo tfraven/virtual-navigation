@@ -77,7 +77,7 @@ const Home = () => {
         {/* Background Image */}
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/207692/pexels-photo-207692.jpeg?auto=compress&cs=tinysrgb&w=1600"
+            src="/hero.jpg"
             alt="SAU Campus"
             className="w-full h-full object-cover"
           />
