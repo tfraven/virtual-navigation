@@ -237,7 +237,7 @@ const Navbar = () => {
                   />
                 </div>
                 <div>
-                  <p className="text-xl font-bold text-blue-500">
+                  <p className="text-xl font-bold text-green-600">
                     Sindh Agriculture University
                   </p>
                   <p className="text-sm text-gray-600">Virtual Campus Tour</p>
@@ -248,40 +248,36 @@ const Navbar = () => {
               <div className="hidden md:flex items-center gap-6">
                 <Link
                   to="/"
-                  className="relative px-3 py-1 text-lg text-gray-700 font-medium 
+                  className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-green-600 hover:scale-105 hover:shadow-md
-               active:text-white active:bg-green-600 active:shadow-lg
+               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   Home
                 </Link>
                 <Link
                   to="/campus-map"
-                  className="relative px-3 py-1 text-lg text-gray-700 font-medium 
+                  className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-green-600 hover:scale-105 hover:shadow-md
-               active:text-white active:bg-green-600 active:shadow-lg
+               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   Campus Map
                 </Link>
                 <Link
                   to="/about"
-                  className="relative px-3 py-1 text-lg text-gray-700 font-medium 
+                  className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-green-600 hover:scale-105 hover:shadow-md
-               active:text-white active:bg-green-600 active:shadow-lg
+               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   About
                 </Link>
                 <Link
                   to="/contact"
-                  className="relative px-3 py-1 text-lg text-gray-700 font-medium 
+                  className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-green-600 hover:scale-105 hover:shadow-md
-               active:text-white active:bg-green-600 active:shadow-lg
+               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   Contact
@@ -355,10 +351,9 @@ const Navbar = () => {
                     </Link>
 
                     <button
-                      className="w-32 px-5 py-2 text-lg font-semibold text-center text-green-600 border-2 border-green-600 rounded-xl
+                      className="signup-btn w-32 px-5 py-2 text-lg font-semibold text-center rounded-xl
                            shadow-sm transition-all duration-300 ease-in-out flex items-center justify-center
-                           hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                           active:bg-green-700 active:text-white"
+                           hover:scale-105 hover:shadow-lg"
                       onClick={() => setShowSignup(true)}
                     >
                       Sign Up
@@ -477,10 +472,9 @@ const Navbar = () => {
                         Login
                       </Link>
                       <button
-                        className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
+                        className="signup-btn px-5 py-2 text-lg font-semibold rounded-xl
                              shadow-sm transition-all duration-300 ease-in-out
-                             hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                             active:bg-green-700 active:text-white"
+                             hover:scale-105 hover:shadow-lg"
                         onClick={() => {
                           setShowSignup(true);
                           setIsOpen(false);

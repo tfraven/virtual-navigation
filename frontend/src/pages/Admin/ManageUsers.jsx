@@ -9,7 +9,9 @@ import {
   UserX,
   Shield,
   Mail,
-  Calendar
+  Calendar,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import AdminLayout from '../../components/Admin/AdminLayout';
 import UserModal from '../../components/Admin/UserModal';
@@ -26,6 +28,8 @@ const ManageUsers = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [tableScrollPosition, setTableScrollPosition] = useState(0);
+  const [tableContainer, setTableContainer] = useState(null);
 console.log("zee");
 
 const fetchUsers = async () => {
@@ -124,6 +128,26 @@ const handleSaveUser = async (userData) => {
   } catch (error) {
     console.error('Error saving user:', error);
     throw error; // Re-throw the error to be caught in UserModal
+  }
+};
+
+// Table scroll handlers for responsive mode
+const scrollTableLeft = () => {
+  if (tableContainer) {
+    const scrollAmount = 300;
+    const newPosition = Math.max(0, tableScrollPosition - scrollAmount);
+    tableContainer.scrollLeft = newPosition;
+    setTableScrollPosition(newPosition);
+  }
+};
+
+const scrollTableRight = () => {
+  if (tableContainer) {
+    const scrollAmount = 300;
+    const maxScroll = tableContainer.scrollWidth - tableContainer.clientWidth;
+    const newPosition = Math.min(maxScroll, tableScrollPosition + scrollAmount);
+    tableContainer.scrollLeft = newPosition;
+    setTableScrollPosition(newPosition);
   }
 };
 
@@ -241,7 +265,11 @@ const handleSaveUser = async (userData) => {
 
         {/* Users Table */}
         <div className="card p-0 overflow-hidden">
-          <div className="overflow-x-auto">
+          <div 
+            ref={setTableContainer}
+            className="overflow-x-auto"
+            onScroll={(e) => setTableScrollPosition(e.target.scrollLeft)}
+          >
             <table className="data-table">
               <thead>
                 <tr>
@@ -353,6 +381,26 @@ const handleSaveUser = async (userData) => {
                 <p className="text-gray-500">Try adjusting your search or filter criteria</p>
               </div>
             )}
+          </div>
+          
+          {/* Mobile scroll buttons - only show on small screens */}
+          <div className="md:hidden flex justify-center gap-4 p-4 border-t border-gray-200 bg-gray-50">
+            <button
+              onClick={scrollTableLeft}
+              disabled={tableScrollPosition <= 0}
+              className="btn btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={20} />
+              <span>Scroll Left</span>
+            </button>
+            <button
+              onClick={scrollTableRight}
+              disabled={tableContainer && tableScrollPosition >= (tableContainer.scrollWidth - tableContainer.clientWidth)}
+              className="btn btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>Scroll Right</span>
+              <ChevronRight size={20} />
+            </button>
           </div>
         </div>
 

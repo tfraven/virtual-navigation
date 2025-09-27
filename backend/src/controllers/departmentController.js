@@ -122,6 +122,18 @@ const deleteDepartment = async (req, res) => {
 
 const getDepartmentStats = async (req, res) => {
   try {
+    // Check database connection first
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState !== 1) {
+      console.log(`❌ Database not ready for department stats. State: ${mongoose.connection.readyState}`);
+      return res.status(503).json({
+        success: false,
+        message: 'Database connection not available. Please try again later.',
+        statusCode: 503,
+        databaseState: mongoose.connection.readyState
+      });
+    }
+
     const departments = await Department.find({ isActive: true });
     const stats = await Promise.all(
       departments.map(async (dept) => {

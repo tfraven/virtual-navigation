@@ -35,9 +35,9 @@ const CampusMap = () => {
     const { minLat, maxLat, minLng, maxLng } = bounds;
     const dx = maxLng - minLng || 1;
     const dy = maxLat - minLat || 1;
-    // Map to 15% to 85% range to keep markers well within bounds
-    const x = 15 + ((lng - minLng) / dx) * 70;
-    const y = 15 + ((maxLat - lat) / dy) * 70;
+    // Map to 10% to 90% range to keep markers well within bounds and ensure proper positioning
+    const x = 10 + ((lng - minLng) / dx) * 80;
+    const y = 10 + ((maxLat - lat) / dy) * 80;
     return { left: `${x}%`, top: `${y}%` };
   };
 
@@ -207,14 +207,14 @@ const CampusMap = () => {
             {/* Bottom-right Zoom Controls overlayed on map */}
             <div className="absolute bottom-4 right-4 flex flex-col gap-2 z-20">
               <button
-                className="px-3 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition"
+                className="map-zoom-btn px-3 py-2 rounded-lg shadow hover:shadow-lg transition-all duration-300"
                 onClick={() => setMapZoom(z => Math.min(z + 1, 21))}
                 aria-label="Zoom In"
               >
                 +
               </button>
               <button
-                className="px-3 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition"
+                className="map-zoom-btn px-3 py-2 rounded-lg shadow hover:shadow-lg transition-all duration-300"
                 onClick={() => setMapZoom(z => Math.max(z - 1, 1))}
                 aria-label="Zoom Out"
               >
@@ -258,7 +258,14 @@ const CampusMap = () => {
             {filteredLocations.map((location, index) => {
               const lat = location?.coordinates?.latitude;
               const lng = location?.coordinates?.longitude;
+              
+              // Debug logging for coordinates
+              if (process.env.NODE_ENV === 'development') {
+                console.log(`Location: ${location.name}, Lat: ${lat}, Lng: ${lng}`);
+              }
+              
               if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) {
+                console.warn(`Invalid coordinates for location ${location.name}:`, { lat, lng });
                 return null;
               }
               const pos = projectToPercent(lat, lng);
@@ -278,30 +285,20 @@ const CampusMap = () => {
                     <div className="marker-icon">
                       <Map size={16} />
                     </div>
+                    {/* Show location name on hover in responsive mode */}
                     <div className="marker-label">
                       <span className="marker-name">{location.name}</span>
                       <span className="marker-dept">{location.department}</span>
+                    </div>
+                    {/* Mobile hover tooltip */}
+                    <div className="marker-tooltip">
+                      <span>{location.name}</span>
                     </div>
                   </div>
                 </div>
               );
             })}
 
-            {/* Enhanced Map Legend */}
-            <div className="map-legend">
-              <h3 className="legend-title">
-                <MapPin size={18} className="mr-2" />
-                Location Categories
-              </h3>
-              <div className="legend-grid">
-                {categories.filter(cat => cat.id !== 'all').map(category => (
-                  <div key={category.id} className="legend-item">
-                    <div className={`legend-dot marker-${category.id}`}></div>
-                    <span className="legend-label">{category.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
 
             {/* Interactive Instructions */}
             <div className="map-instructions">
@@ -338,18 +335,28 @@ const CampusMap = () => {
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="card-image-wrapper">
-                  <img
-                    src={
-                      location.images && location.images.length > 0
-                        ? `http://localhost:5000${location.images[0]}`
-                        : '/no-image.png'
-                    }
-                    alt={location.name}
-                    className="card-image"
-                  />
-                  <div className="card-overlay">
-                    <Play size={24} className="play-icon" />
-                  </div>
+                  {location.coordinates?.latitude && location.coordinates?.longitude ? (
+                    <div className="card-image map-container">
+                      <iframe
+                        title={`${location.name} Location Map`}
+                        src={`https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1000!2d${location.coordinates.longitude}!3d${location.coordinates.latitude}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2s${encodeURIComponent(location.name)}!5e0!3m2!1sen!2s!4v1234567890123!5m2!1sen!2s`}
+                        style={{ width: '100%', height: '100%', border: 0 }}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        allowFullScreen
+                      />
+                    </div>
+                  ) : (
+                    <img
+                      src={
+                        location.images && location.images.length > 0
+                          ? `http://localhost:5000${location.images[0]}`
+                          : '/no-image.png'
+                      }
+                      alt={location.name}
+                      className="card-image"
+                    />
+                  )}
                 </div>
                 <div className="card-content">
                   <div className="card-header">

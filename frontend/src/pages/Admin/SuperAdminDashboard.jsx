@@ -135,7 +135,7 @@ const SuperAdminDashboard = () => {
         </div>
 
         {/* System Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {systemStats.map((stat, index) => (
             <div key={index} className="card">
               <div className="flex items-center justify-between mb-4">
@@ -164,11 +164,11 @@ const SuperAdminDashboard = () => {
           {/* Department Overview */}
           <div className="lg:col-span-2">
             <div className="card overflow-x-auto">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <h2 className="text-xl font-semibold text-gray-800">Department Management</h2>
                 <Link
                   to="/admin/users"
-                  className="btn btn-primary text-sm"
+                  className="btn btn-primary text-sm w-full sm:w-auto"
                 >
                   Manage Users
                 </Link>
@@ -226,17 +226,17 @@ const SuperAdminDashboard = () => {
           <div className="space-y-6">
             {/* Quick Actions */}
             <div className="card">
-              <h2 className="text-xl font-semibold text-gray-800 mb-8">Quick Actions</h2>
-              <div className="space-y-8">
+              <h2 className="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
                 <Link
                   to="/admin/users"
                   className="block p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors hover:shadow-md"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="p-2 bg-blue-100 rounded-lg">
+                    <div className="p-2 bg-blue-100 rounded-lg flex-shrink-0">
                       <Users className="text-blue-600" size={20} />
                     </div>
-                    <div className="text-sm font-medium text-gray-800 mb-19px">
+                    <div className="text-sm font-medium text-gray-800 min-w-0">
                       User Management
                     </div>
                   </div>
@@ -247,19 +247,22 @@ const SuperAdminDashboard = () => {
                   className="block p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors hover:shadow-md"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="p-2 bg-green-100 rounded-lg">
+                    <div className="p-2 bg-green-100 rounded-lg flex-shrink-0">
                       <MapPin className="text-green-600" size={20} />
                     </div>
-                    <div className="text-sm font-medium text-gray-800">
-                      Global Location Management
+                    <div className="text-sm font-medium text-gray-800 min-w-0">
+                      <span className="hidden sm:inline">Global Location Management</span>
+                      <span className="sm:hidden">Location Management</span>
                     </div>
                   </div>
                 </Link>
 
                 <button className="block w-full p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors hover:shadow-md text-left">
                   <div className="flex items-center gap-4">
-                    <Database className="text-purple-600" size={20} />
-                    <div className="text-sm font-medium text-gray-800">
+                    <div className="p-2 bg-purple-100 rounded-lg flex-shrink-0">
+                      <Database className="text-purple-600" size={20} />
+                    </div>
+                    <div className="text-sm font-medium text-gray-800 min-w-0">
                       System Backup
                     </div>
                   </div>

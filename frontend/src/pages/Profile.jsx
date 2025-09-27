@@ -81,21 +81,21 @@ const Profile = () => {
       <div className="max-w-2xl mx-auto">
         <div className="card">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <h1 className="text-2xl font-bold text-gray-800">Profile Settings</h1>
             {!isEditing ? (
               <button
                 onClick={handleEdit}
-                className="btn btn-primary flex items-center gap-2"
+                className="btn btn-primary flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 <Edit3 size={16} />
                 Edit Profile
               </button>
             ) : (
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <button
                   onClick={handleCancel}
-                  className="btn btn-outline flex items-center gap-2"
+                  className="btn btn-outline flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
                   <X size={16} />
                   Cancel
@@ -103,7 +103,7 @@ const Profile = () => {
                 <button
                   onClick={handleSave}
                   disabled={loading}
-                  className="btn btn-primary flex items-center gap-2"
+                  className="btn btn-primary flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
                   {loading ? (
                     <>

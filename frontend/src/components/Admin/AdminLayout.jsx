@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { 
@@ -15,10 +15,30 @@ import {
 
 
 const AdminLayout = ({ children, overlayActive = false }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false); // Start closed on mobile
   const { user, logout, isSuperAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Handle responsive sidebar behavior
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setSidebarOpen(true); // Open on desktop
+      } else {
+        setSidebarOpen(false); // Close on mobile
+      }
+    };
+
+    // Set initial state
+    handleResize();
+    
+    // Add resize listener
+    window.addEventListener('resize', handleResize);
+    
+    // Cleanup
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -79,7 +99,11 @@ const AdminLayout = ({ children, overlayActive = false }) => {
     <>
       <div className={`${layoutClass}`}>
         {/* Sidebar */}
-        <div className={`bg-white border-r border-gray-200 shadow-lg p-4 transition-all duration-300 overflow-hidden flex-shrink-0 ${sidebarOpen ? 'w-[var(--sidebar-width)] min-w-[var(--sidebar-width)]' : 'w-0'}`}>
+        <div className={`bg-white border-r border-gray-200 shadow-lg p-4 transition-all duration-300 overflow-hidden flex-shrink-0 ${
+          sidebarOpen 
+            ? 'w-[var(--sidebar-width)] min-w-[var(--sidebar-width)]' 
+            : 'w-0 min-w-0 opacity-0'
+        } fixed md:relative top-0 left-0 h-full z-50 md:z-auto`}>
           <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-200">
             <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold">SAU</span>
@@ -163,7 +187,7 @@ const AdminLayout = ({ children, overlayActive = false }) => {
         </div>
 
         {/* Main Content */}
-        <div className={`admin-content flex-1 min-w-0`}>
+        <div className={`admin-content flex-1 min-w-0 transition-all duration-300 ${sidebarOpen ? 'md:ml-[var(--sidebar-width)]' : 'md:ml-0'}`}>
           {/* Topbar - Only show on mobile */}
           <div className={`admin-topbar md:hidden`}>
             <button

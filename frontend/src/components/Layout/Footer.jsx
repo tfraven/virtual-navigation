@@ -1,17 +1,7 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Facebook, Twitter, Instagram, Youtube } from 'lucide-react';
-import { departmentsAPI } from '../../services/api.js';
 
 const Footer = () => {
-  const [departments, setDepartments] = useState([]);
-
-  useEffect(() => {
-    departmentsAPI.getAllDepartments({ limit: 1000 }).then(res => {
-      const list = (res.data.data?.departments || res.data.data || []).map(d => d.name || d);
-      setDepartments(list);
-    }).catch(() => setDepartments([]));
-  }, []);
 
   return (
     <footer className="bg-gray-900 text-white relative overflow-hidden site-footer">
@@ -23,7 +13,7 @@ const Footer = () => {
 
           {/* Logo & Info */}
           <div className="md:col-span-2 animate-fade-in-up">
-            <h3 className="text-2xl font-bold mb-6 text-green-400">
+            <h3 className="text-2xl font-bold mb-6 text-green-600">
               Sindh Agriculture University
             </h3>
             <p className="text-gray-400 text-base leading-relaxed max-w-lg mb-8">
@@ -33,15 +23,15 @@ const Footer = () => {
 
             {/* Contact Info */}
             <div className="space-y-4 text-base">
-              <div className="flex items-center gap-3 text-gray-300 hover:text-green-400 transition-all duration-300">
+              <div className="flex items-center gap-3 text-white hover:text-green-400 transition-all duration-300">
                 <MapPin size={20} />
                 <span>Tandojam, Hyderabad, Sindh 70060</span>
               </div>
-              <div className="flex items-center gap-3 text-gray-300 hover:text-green-400 transition-all duration-300">
+              <div className="flex items-center gap-3 text-white hover:text-green-400 transition-all duration-300">
                 <Phone size={20} />
                 <span>+92-22-2765870</span>
               </div>
-              <div className="flex items-center gap-3 text-gray-300 hover:text-green-400 transition-all duration-300">
+              <div className="flex items-center gap-3 text-white hover:text-green-400 transition-all duration-300">
                 <Mail size={20} />
                 <span>info@sau.edu.pk</span>
               </div>
@@ -62,9 +52,10 @@ const Footer = () => {
                 <li key={idx}>
                   <Link
                     to={link.to}
-                    className="text-gray-300 hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300"
+                    className="focus:outline-none"
                   >
-                    {link.name}
+                    <span 
+                    className="text-white hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300">{link.name}</span>
                   </Link>
                 </li>
               ))}
@@ -73,8 +64,9 @@ const Footer = () => {
                   href="https://sau.edu.pk"
                   target="_blank"
                   rel="noreferrer"
+                  className="focus:outline-none"
                   >
-                 <span className="text-gray-300 hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300"
+                 <span className="text-white hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300"
                 > Official Website </span>
                 </a>
               </li>
@@ -83,26 +75,35 @@ const Footer = () => {
                   href="https://sau.edu.pk/admissions"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-300 hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300"
+                  className="focus:outline-none"
                 >
-                  Admissions
+                  <span  className="text-white hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300">Admissions</span>
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Departments - single column layout */}
+          {/* Faculties - single column layout */}
           <div className="animate-fade-in-up delay-300">
             <h4 className="text-xl font-semibold mb-6 border-b border-green-600 pb-2 inline-block">
-              Departments
+              Faculties
             </h4>
-            <div className="space-y-3">
-              {(departments.length > 0 ? departments : ["Agricultural Engineering", "Computer Science", "Plant Breeding", "Animal Husbandry", "Food Technology"]).map((dept, idx) => (
-                <div key={`${dept}-${idx}`} className="text-gray-300 hover:text-green-400 transition-all duration-300 cursor-pointer py-1 px-2 rounded-md hover:bg-green-600/10 border-l-2 border-transparent hover:border-green-400">
-                  {dept}
-                </div>
+            <ul className="space-y-4 text-base">
+              {["Agricultural Social Sciences", "Agricultural Engineering and Technology", "Animal Husbandry and Veterinary Sciences", "Crop Protection", "Crop Production"].map((faculty, idx) => (
+                <li key={`${faculty}-${idx}`}>
+                  <a
+                    href="https://sau.edu.pk/faculties/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus:outline-none"
+                  >
+                    <span className="text-white hover:text-green-400 relative transition-all after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-green-400 hover:after:w-full after:transition-all after:duration-300 cursor-pointer">
+                      {faculty}
+                    </span>
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 

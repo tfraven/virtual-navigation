@@ -174,8 +174,12 @@ const Login = () => {
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mb-4 shadow-lg">
-            <span className="text-white font-bold text-2xl">SAU</span>
+          <div className="mx-auto w-16 h-16 bg-white rounded-lg flex items-center justify-center mb-4 shadow-lg">
+            <img
+              src="/Navbar.png"
+              alt="SAU Logo"
+              className="w-12 h-12 object-contain"
+            />
           </div>
           <h2 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h2>
           <p className="text-gray-600">Sign in to access the admin portal</p>

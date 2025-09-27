@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Play, Pause, Volume2, VolumeX, Maximize, RotateCcw, Info, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Volume2, VolumeX, Maximize, RotateCcw, Info, Image as ImageIcon, MapPin } from 'lucide-react';
 import Viewer360 from '../components/Campus/Viewer360';
 import AudioPlayer from '../components/Campus/AudioPlayer';
 import ViewerVideo360 from '../components/Campus/ViewerVideo360.jsx';
@@ -305,7 +305,7 @@ const LocationDetails = () => {
 
             {/* Enhanced Photo Gallery */}
             {location.images && location.images.length > 0 && (
-              <div className="bg-white rounded-3xl shadow-2xl p-6 lg:p-8 border border-gray-200 card">
+              <div className="bg-white rounded-3xl shadow-2xl p-6 lg:p-8 border border-gray-200 card mt-8">
                 <h3 className="font-bold text-gray-800 mb-6 text-lg flex items-center gap-3">
                   <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
                     <ImageIcon size={18} className="text-purple-600" />
@@ -394,6 +394,29 @@ const LocationDetails = () => {
                     iconColor="white"
                   />
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Location Map Section */}
+        {location.coordinates?.latitude && location.coordinates?.longitude && (
+          <div className="mt-8">
+            <div className="bg-white rounded-3xl shadow-2xl p-6 lg:p-8 border border-gray-200 card">
+              <h3 className="font-bold text-gray-800 mb-6 text-lg flex items-center gap-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                  <MapPin size={18} className="text-blue-600" />
+                </div>
+                Location Map
+              </h3>
+              <div className="rounded-xl overflow-hidden border border-gray-200 shadow-lg">
+                <iframe
+                  title="Location Map"
+                  src={`https://www.google.com/maps?q=${location.coordinates.latitude},${location.coordinates.longitude}&hl=en&z=16&output=embed`}
+                  style={{ width: '100%', height: '400px', border: 0 }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
               </div>
             </div>
           </div>

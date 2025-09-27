@@ -31,8 +31,12 @@ export default function Signup() {
       <div className="w-full max-w-md relative z-10">
         {/* Brand / Title */}
         <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mb-4 shadow-lg">
-            <span className="text-white font-bold text-2xl">SAU</span>
+          <div className="mx-auto w-16 h-16 bg-white rounded-lg flex items-center justify-center mb-4 shadow-lg">
+            <img
+              src="/Navbar.png"
+              alt="SAU Logo"
+              className="w-12 h-12 object-contain"
+            />
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Create your account</h1>
           <p className="mt-2 text-gray-600">Join the campus navigation experience</p>

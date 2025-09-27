@@ -57,13 +57,32 @@ const checkDatabaseConnection = async (req, res, next) => {
   }
   
   // In serverless environment, try to reconnect
-  if (process.env.VERCEL && mongoose.connection.readyState === 0) {
-    console.log('🔄 Serverless: Attempting to reconnect to database...');
+  if (process.env.VERCEL && (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 2)) {
+    console.log(`🔄 Serverless: Attempting to reconnect to database... Current state: ${mongoose.connection.readyState}`);
     try {
+      // Force close existing connection if it's in a bad state
+      if (mongoose.connection.readyState === 2) {
+        console.log('🔌 Closing existing connection...');
+        await mongoose.connection.close();
+      }
+      
+      // Wait a moment before reconnecting
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       await connectDB();
+      
+      // Wait for connection to be established
+      let attempts = 0;
+      while (mongoose.connection.readyState !== 1 && attempts < 10) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        attempts++;
+      }
+      
       if (mongoose.connection.readyState === 1) {
         console.log('✅ Database reconnected successfully');
         return next();
+      } else {
+        console.log(`❌ Database reconnection failed. Final state: ${mongoose.connection.readyState}`);
       }
     } catch (error) {
       console.error('❌ Database reconnection failed:', error);
@@ -271,8 +290,8 @@ app.get('/test-db', async (req, res) => {
 // API routes with database connection check
 app.use('/api/auth', (req, res, next) => checkDatabaseConnection(req, res, next), authRoutes);
 app.use('/api/users', (req, res, next) => checkDatabaseConnection(req, res, next), userRoutes);
-app.use('/api/locations', locationRoutes); // GET routes don't need DB check
-app.use('/api/departments', departmentRoutes); // GET routes don't need DB check
+app.use('/api/locations', locationRoutes); // Some routes need DB check, handled in controller
+app.use('/api/departments', departmentRoutes); // Some routes need DB check, handled in controller  
 app.use('/api/uploads', (req, res, next) => checkDatabaseConnection(req, res, next), uploadRoutes);
 app.use('/api/contact', (req, res, next) => checkDatabaseConnection(req, res, next), contactRoutes);
 

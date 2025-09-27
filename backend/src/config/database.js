@@ -34,8 +34,8 @@ const connectDB = async () => {
         strict: false,
         deprecationErrors: true,
       },
-      // Serverless optimizations
-      bufferCommands: false, // Disable mongoose buffering
+      // Serverless optimizations - allow buffering for better reliability
+      bufferCommands: true, // Enable buffering for serverless reliability
       // Force close connections on process exit
       retryWrites: true,
       w: 'majority',

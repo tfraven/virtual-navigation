@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { X, Play, MapPin } from 'lucide-react';
+import { API_BASE_URL } from '../../services/api.js';
 
 const LocationPopup = ({ location, onClose }) => {
   return (
@@ -10,7 +11,9 @@ const LocationPopup = ({ location, onClose }) => {
           <img
             src={
               location.images && location.images.length > 0
-                ? `http://localhost:5000${location.images[0]}`
+                ? location.images[0].startsWith('http') 
+                  ? location.images[0]
+                  : `${API_BASE_URL}/uploads/images/${location.images[0]}`
                 : '/no-image.png'
             }
             alt={location.name}
@@ -18,9 +21,9 @@ const LocationPopup = ({ location, onClose }) => {
           />
           <button
             onClick={onClose}
-            className="popup-close"
+            className="popup-close bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-2 transition-all duration-300 shadow-lg"
           >
-            <X size={18} style={{ color: 'white', stroke: 'white' }} /> {/* Explicitly set color to white */}
+            <X size={18} className="text-gray-800" />
           </button>
           <div className="popup-badge">
             <MapPin size={14} />
