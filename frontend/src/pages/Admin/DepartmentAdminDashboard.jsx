@@ -3,14 +3,11 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { 
   MapPin, 
-  Upload, 
   Edit3, 
   Eye, 
   Calendar,
   Image,
-  Video,
-  Volume2,
-  Plus
+  Volume2
 } from 'lucide-react';
 import AdminLayout from '../../components/Admin/AdminLayout';
 import { locationsAPI } from '../../services/api.js';
@@ -137,16 +134,12 @@ const DepartmentAdminDashboard = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
           {/* Assigned Locations */}
-          <div className="lg:col-span-2">
+          <div className="xl:col-span-2">
             <div className="card">
-              <div className="flex items-center justify-between mb-6">
+              <div className="mb-6">
                 <h2 className="text-xl font-semibold text-gray-800">Your Locations</h2>
-                <button className="btn btn-primary flex items-center gap-2 text-sm">
-                  <Plus size={16} />
-                  Add Location
-                </button>
               </div>
 
               {assignedLocations.length === 0 ? (
@@ -178,29 +171,29 @@ const DepartmentAdminDashboard = () => {
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                           {/* Media Indicators */}
-                          <div className="flex items-center gap-2 text-sm text-gray-500">
+                          <div className="flex items-center gap-2 text-sm text-gray-500 flex-wrap">
                             <Image size={16} className={location.images && location.images.length > 0 ? 'text-green-500' : 'text-gray-300'} />
                             <Volume2 size={16} className={location.audio ? 'text-green-500' : 'text-gray-300'} />
                             <MapPin size={16} className={location.view360 ? 'text-green-500' : 'text-gray-300'} />
-                            <span className="ml-2">{location.images?.length || 0} images</span>
+                            <span className="ml-2 text-xs sm:text-sm">{location.images?.length || 0} images</span>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <Link
                               to={`/location/${location._id}`}
-                              className="btn btn-outline text-xs px-3 py-2 flex items-center gap-1"
+                              className="btn btn-outline text-xs px-2 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1"
                             >
-                              <Eye size={14} />
-                              Preview
+                              <Eye size={12} className="sm:w-3.5 sm:h-3.5" />
+                              <span className="hidden sm:inline">Preview</span>
                             </Link>
                             <Link
                               to={`/admin/locations/edit/${location._id}`}
-                              className="btn btn-primary text-xs px-3 py-2 flex items-center gap-1"
+                              className="btn btn-primary text-xs px-2 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1"
                             >
-                              <Edit3 size={14} />
-                              Edit
+                              <Edit3 size={12} className="sm:w-3.5 sm:h-3.5" />
+                              <span className="hidden sm:inline">Edit</span>
                             </Link>
                           </div>
                         </div>
@@ -212,51 +205,8 @@ const DepartmentAdminDashboard = () => {
             </div>
           </div>
 
-          {/* Quick Actions & Tips */}
-          <div className="space-y-6">
-            {/* Quick Actions */}
-            <div className="card">
-              <h2 className="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
-              <div className="space-y-3">
-                <button className="block w-full p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left">
-                  <div className="flex items-center gap-3">
-                    <Upload className="text-blue-600" size={20} />
-                    <div>
-                      <div className="text-sm font-medium text-gray-800">Upload Media</div>
-                      <div className="text-xs text-gray-600">Add images, videos, or audio</div>
-                    </div>
-                  </div>
-                </button>
-
-                <Link
-                  to="/admin/locations"
-                  className="block p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <Edit3 className="text-green-600" size={20} />
-                    <div>
-                      <div className="text-sm font-medium text-gray-800">Update Content</div>
-                      <div className="text-xs text-gray-600">Edit location information</div>
-                    </div>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/campus-map"
-                  className="block p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <Eye className="text-purple-600" size={20} />
-                    <div>
-                      <div className="text-sm font-medium text-gray-800">Preview Tours</div>
-                      <div className="text-xs text-gray-600">View public campus map</div>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            </div>
-
-            {/* Content Tips */}
+          {/* Content Tips */}
+          <div>
             <div className="card">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Content Tips</h2>
               <div className="space-y-3 text-sm">

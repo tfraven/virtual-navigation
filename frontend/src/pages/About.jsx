@@ -54,7 +54,7 @@ const About = () => {
   ];
 
   const stats = [
-    { number: '15,000+', label: 'Students', description: 'Currently enrolled' },
+    { number: '5,000+', label: 'Students', description: 'Currently enrolled' },
     { number: '500+', label: 'Faculty', description: 'Expert professors & researchers' },
     { number: '40+', label: 'Programs', description: 'Undergraduate & graduate' },
     { number: '47', label: 'Years', description: 'Of educational excellence' }
@@ -269,7 +269,7 @@ const About = () => {
 
             <div className="campus-image-container">
               <img
-                src="https://images.pexels.com/photos/207692/pexels-photo-207692.jpeg?auto=compress&cs=tinysrgb&w=800"
+                src="/aboupic.jpg"
                 alt="SAU Campus"
                 className="rounded-2xl shadow-lg w-full h-auto"
               />

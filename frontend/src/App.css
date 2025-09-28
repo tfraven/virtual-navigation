@@ -447,13 +447,13 @@ section {
 
 .btn-outline {
   background-color: transparent;
-  color: white;
-  border: 2px solid white;
+  color: var(--primary-green);
+  border: 2px solid var(--primary-green);
 }
 
 .btn-outline:hover {
-  background-color: white;
-  color: var(--primary-green);
+  background-color: var(--primary-green);
+  color: white;
 }
 
 /* Animations */
@@ -2000,6 +2000,137 @@ form textarea:focus {
   }
 }
 
+/* Ensure panorama section has proper margin from video controls */
+.location-details-page .mt-32.md\\:mt-36.lg\\:mt-40 {
+  margin-top: 130px !important;
+}
+
+/* Ensure panorama control buttons are visible */
+.location-details-page .mt-6.mb-4.flex.justify-center {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.location-details-page .mt-6.mb-4.flex.justify-center > div {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  min-width: fit-content !important;
+}
+
+.location-details-page .mt-6.mb-4.flex.justify-center button {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 3rem !important;
+  height: 3rem !important;
+  min-width: 3rem !important;
+  min-height: 3rem !important;
+}
+
+/* Ensure panorama section has proper spacing */
+.location-details-page .p-4 {
+  padding: 1rem !important;
+}
+
+/* Force panorama buttons to be visible in all cases */
+.location-details-page .rounded-2xl.px-6 {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: white !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 1rem !important;
+  padding: 0.75rem 1.5rem !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Override any conflicting styles for panorama section */
+.location-details-page .bg-white.rounded-3xl.shadow-2xl.border.border-gray-200.card {
+  overflow: visible !important;
+}
+
+.location-details-page .bg-white.rounded-3xl.shadow-2xl.border.border-gray-200.card > div:last-child {
+  overflow: visible !important;
+}
+
+/* Ensure Viewer360 component is fully visible */
+.location-details-page .w-full.pb-4 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  padding-bottom: 1rem !important;
+}
+
+/* Clean responsive design for location details page */
+.location-details-page {
+  scroll-behavior: smooth;
+}
+
+/* Ensure proper spacing between sections */
+.location-details-page .mb-8 {
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 640px) {
+  .location-details-page .mb-8 {
+    margin-bottom: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .location-details-page .mb-8 {
+    margin-bottom: 3rem;
+  }
+}
+
+/* Signup page icon centering */
+.signup-page .form-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  line-height: 1.5;
+}
+
+.signup-page .form-label .inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  margin-top: -1px; /* Fine-tune vertical alignment */
+}
+
+/* Make signup page background white */
+.signup-page {
+  background: white !important;
+}
+
+/* About page achievements section icon centering */
+.about-page .achievement-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.about-page .achievement-card {
+  text-align: center;
+}
+
+/* Ensure icons are centered in responsive mode */
+@media (max-width: 768px) {
+  .about-page .achievement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem auto;
+  }
+}
+
 /* view 360 css code */
 .viewer-360 {
   width: 100%;
@@ -2051,22 +2182,77 @@ form textarea:focus {
 }
 
 .audio-button {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--primary-green);
-  color: white;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease-in-out;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: #15803d !important;
+  color: white !important;
+  border: none !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+@media (min-width: 640px) {
+  .audio-button {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .audio-button {
+    width: 48px !important;
+    height: 48px !important;
+  }
 }
 
 .audio-button:hover {
-  background: var(--primary-green-dark);
-  transform: scale(1.05);
+  background: #166534 !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.audio-button svg {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Ensure audio button icons are visible */
+.audio-player .audio-button svg,
+.audio-player button svg,
+.audio-player .audio-button *,
+.audio-player button * {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Force audio button icon visibility with more specific selectors */
+.audio-player .audio-button > svg,
+.audio-player button > svg {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
 }
 
 /* Audio player range input styling */
@@ -3465,6 +3651,30 @@ p {
     font-weight: 600;
   }
   
+  /* Mobile outline button styles */
+  .btn-outline {
+    color: var(--primary-green) !important;
+    border: 2px solid var(--primary-green) !important;
+    background-color: transparent !important;
+  }
+  
+  .btn-outline:hover {
+    background-color: var(--primary-green) !important;
+    color: white !important;
+  }
+  
+  /* Mobile primary button styles */
+  .btn-primary {
+    background: linear-gradient(135deg, #15803d, #22c55e) !important;
+    color: white !important;
+    border: 2px solid #15803d !important;
+  }
+  
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #166534, #15803d) !important;
+    color: white !important;
+  }
+  
   /* Mobile marker tooltip */
   .marker-tooltip {
     position: absolute;
@@ -4204,23 +4414,29 @@ a:focus {
 
 /* Close Button */
 .location-popup .popup-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  background: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  cursor: pointer;
-  transition: background 0.2s ease;
+  position: absolute !important;
+  top: 1rem !important;
+  right: 1rem !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #374151 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+  z-index: 10 !important;
 }
 
 .location-popup .popup-close:hover {
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(255, 255, 255, 1) !important;
+  color: #111827 !important;
+  border-color: #d1d5db !important;
+  transform: scale(1.05) !important;
 }
 
 /* Category Badge */
@@ -4368,7 +4584,49 @@ a:focus {
 }
 
 /* Override X icon color in popup-close button */
-.location-popup .popup-close svg {
+.location-popup .popup-close svg,
+.location-popup .popup-close svg * {
+  color: #374151 !important;
+  stroke: #374151 !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+}
+
+.location-popup .popup-close:hover svg,
+.location-popup .popup-close:hover svg * {
+  color: #111827 !important;
+  stroke: #111827 !important;
+  stroke-width: 2.5 !important;
+}
+
+/* Login page logo centering */
+.login-page .text-center {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.login-page .text-center > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto !important;
+}
+
+.login-page .text-center img {
+  display: block !important;
+  margin: 0 auto !important;
+}
+
+/* Audio player skip button icons */
+.audio-player button svg {
   color: white !important;
   stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
 }

@@ -112,6 +112,14 @@ const AdminLayout = ({ children, overlayActive = false }) => {
               <h2 className="text-lg font-semibold text-gray-800 truncate">Admin Panel</h2>
               <p className="text-sm text-gray-600 truncate">{user?.name}</p>
             </div>
+            {/* Close button - Only show on mobile */}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              aria-label="Close sidebar"
+            >
+              <X size={20} className="text-gray-600" />
+            </button>
           </div>
 
           <nav className="flex-1 py-6">

@@ -106,7 +106,9 @@ const Viewer360 = ({ imageUrl, hotspots = [] }) => {
   }
 
   return (
-    <div className="relative w-full h-full bg-gray-900 rounded-xl overflow-hidden shadow-2xl" ref={viewerRef}>
+    <div className="w-full pb-4">
+      {/* Panorama Image Container */}
+      <div className="relative w-full h-[400px] sm:h-[500px] md:h-[600px] lg:h-[650px] xl:h-[700px] bg-gray-900 rounded-xl overflow-hidden shadow-2xl" ref={viewerRef}>
       {/* Loading Overlay */}
       {isLoading && (
         <div className="absolute inset-0 bg-gray-900 flex items-center justify-center z-20">
@@ -158,48 +160,6 @@ const Viewer360 = ({ imageUrl, hotspots = [] }) => {
         ))}
       </div>
 
-      {/* Professional Controls */}
-      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10">
-        <div className="flex items-center gap-3 bg-black bg-opacity-80 backdrop-blur-sm rounded-full px-4 py-3 shadow-lg">
-          <button
-            className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition-all duration-200 hover:scale-110"
-            onClick={zoomOut}
-            title="Zoom Out"
-          >
-            <ZoomOut size={18} />
-          </button>
-          
-          <div className="flex items-center gap-2 bg-white bg-opacity-10 rounded-full px-3 py-1">
-            <span className="text-white text-sm font-medium">{Math.round(zoom * 100)}%</span>
-          </div>
-          
-          <button
-            className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition-all duration-200 hover:scale-110"
-            onClick={zoomIn}
-            title="Zoom In"
-          >
-            <ZoomIn size={18} />
-          </button>
-          
-          <div className="w-px h-6 bg-white bg-opacity-30"></div>
-          
-          <button
-            className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition-all duration-200 hover:scale-110"
-            onClick={resetView}
-            title="Reset View"
-          >
-            <RotateCcw size={18} />
-          </button>
-          
-          <button
-            className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full transition-all duration-200 hover:scale-110"
-            onClick={toggleFullscreen}
-            title="Fullscreen"
-          >
-            <Maximize size={18} />
-          </button>
-        </div>
-      </div>
 
       {/* Instructions */}
       <div className="absolute top-6 left-6 bg-black bg-opacity-70 backdrop-blur-sm text-white px-4 py-3 rounded-xl text-sm shadow-lg">
@@ -245,6 +205,110 @@ const Viewer360 = ({ imageUrl, hotspots = [] }) => {
       {/* Zoom Level Indicator */}
       <div className="absolute top-6 right-6 bg-black bg-opacity-70 backdrop-blur-sm text-white px-3 py-2 rounded-lg text-sm font-medium shadow-lg">
         {Math.round(zoom * 100)}% Zoom
+      </div>
+      </div>
+
+      {/* Control Buttons - Now Below the Image */}
+      <div className="mt-6 mb-4 flex justify-center">
+        <div className="flex items-center gap-2 sm:gap-3 bg-white border border-gray-200 rounded-2xl px-6 sm:px-8 py-3 shadow-lg min-w-fit w-auto">
+          <button
+            className="flex items-center justify-center w-12 h-12 min-w-12 min-h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            onClick={zoomOut}
+            title="Zoom Out"
+          >
+            <ZoomOut size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+          
+          <div className="flex items-center gap-2 bg-gray-100 rounded-full px-3 sm:px-4 py-2 flex-shrink-0">
+            <span className="text-gray-700 text-xs sm:text-sm font-medium">{Math.round(zoom * 100)}%</span>
+          </div>
+          
+          <button
+            className="flex items-center justify-center w-12 h-12 min-w-12 min-h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            onClick={zoomIn}
+            title="Zoom In"
+          >
+            <ZoomIn size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+          
+          <div className="w-px h-6 sm:h-8 bg-gray-300 flex-shrink-0"></div>
+          
+          <button
+            className="flex items-center justify-center w-12 h-12 min-w-12 min-h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            onClick={resetView}
+            title="Reset View"
+          >
+            <RotateCcw size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+          
+          <button
+            className="flex items-center justify-center w-12 h-12 min-w-12 min-h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            onClick={toggleFullscreen}
+            title="Fullscreen"
+          >
+            <Maximize size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -21,9 +21,28 @@ const LocationPopup = ({ location, onClose }) => {
           />
           <button
             onClick={onClose}
-            className="popup-close bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-2 transition-all duration-300 shadow-lg"
+            className="popup-close"
+            style={{
+              position: 'absolute',
+              top: '1rem',
+              right: '1rem',
+              width: '2.5rem',
+              height: '2.5rem',
+              background: 'white',
+              border: '2px solid #d1d5db',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 10,
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+              fontSize: '18px',
+              fontWeight: 'bold',
+              color: '#374151'
+            }}
           >
-            <X size={18} className="text-gray-800" />
+            ×
           </button>
           <div className="popup-badge">
             <MapPin size={14} />

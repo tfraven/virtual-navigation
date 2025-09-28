@@ -49,40 +49,69 @@ const initializeDatabase = async () => {
 // Initialize database connection
 initializeDatabase();
 
-// Database connection middleware with retry logic for serverless
+// Enhanced database connection middleware with robust retry logic for serverless
 const checkDatabaseConnection = async (req, res, next) => {
   // If already connected, proceed
   if (mongoose.connection.readyState === 1) {
     return next();
   }
   
-  // In serverless environment, try to reconnect
+  // In serverless environment, try to reconnect with enhanced retry logic
   if (process.env.VERCEL && (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 2)) {
     console.log(`🔄 Serverless: Attempting to reconnect to database... Current state: ${mongoose.connection.readyState}`);
+    
+    const maxAttempts = 30; // Increased from 10 to 30 for better reliability
+    let attempts = 0;
+    
     try {
       // Force close existing connection if it's in a bad state
       if (mongoose.connection.readyState === 2) {
         console.log('🔌 Closing existing connection...');
         await mongoose.connection.close();
+        // Wait longer for connection to close properly
+        await new Promise(resolve => setTimeout(resolve, 500));
       }
       
       // Wait a moment before reconnecting
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, 200));
       
+      // Attempt to reconnect
       await connectDB();
       
-      // Wait for connection to be established
-      let attempts = 0;
-      while (mongoose.connection.readyState !== 1 && attempts < 10) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+      // Wait for connection to be established with more patience
+      while (mongoose.connection.readyState !== 1 && attempts < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 200));
         attempts++;
+        console.log(`⏳ Waiting for connection... Attempt ${attempts}/${maxAttempts}, State: ${mongoose.connection.readyState}`);
       }
       
       if (mongoose.connection.readyState === 1) {
         console.log('✅ Database reconnected successfully');
         return next();
       } else {
-        console.log(`❌ Database reconnection failed. Final state: ${mongoose.connection.readyState}`);
+        console.log(`❌ Database reconnection failed after ${maxAttempts} attempts. Final state: ${mongoose.connection.readyState}`);
+        
+        // Fallback: Try a fresh connection by disconnecting completely
+        try {
+          console.log('🔄 Attempting fresh connection...');
+          await mongoose.disconnect();
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          await connectDB();
+          
+          // Wait for fresh connection
+          let freshAttempts = 0;
+          while (mongoose.connection.readyState !== 1 && freshAttempts < 15) {
+            await new Promise(resolve => setTimeout(resolve, 200));
+            freshAttempts++;
+          }
+          
+          if (mongoose.connection.readyState === 1) {
+            console.log('✅ Fresh database connection established');
+            return next();
+          }
+        } catch (freshError) {
+          console.error('❌ Fresh connection attempt failed:', freshError);
+        }
       }
     } catch (error) {
       console.error('❌ Database reconnection failed:', error);
@@ -236,6 +265,51 @@ app.get('/health', (req, res) => {
       isVercel: !!process.env.VERCEL
     }
   });
+});
+
+// Database-specific health check endpoint
+app.get('/health/db', async (req, res) => {
+  try {
+    if (mongoose.connection.readyState === 1) {
+      // Test the connection with a ping
+      const pingResult = await mongoose.connection.db.admin().ping();
+      res.json({
+        success: true,
+        message: 'Database is connected and responsive',
+        timestamp: new Date().toISOString(),
+        database: {
+          connected: true,
+          state: mongoose.connection.readyState,
+          host: mongoose.connection.host,
+          name: mongoose.connection.name,
+          ping: pingResult
+        }
+      });
+    } else {
+      res.status(503).json({
+        success: false,
+        message: 'Database is not connected',
+        timestamp: new Date().toISOString(),
+        database: {
+          connected: false,
+          state: mongoose.connection.readyState,
+          host: mongoose.connection.host || 'Not connected'
+        }
+      });
+    }
+  } catch (error) {
+    res.status(503).json({
+      success: false,
+      message: 'Database health check failed',
+      timestamp: new Date().toISOString(),
+      error: error.message,
+      database: {
+        connected: false,
+        state: mongoose.connection.readyState,
+        host: mongoose.connection.host || 'Not connected'
+      }
+    });
+  }
 });
 
 // Root message

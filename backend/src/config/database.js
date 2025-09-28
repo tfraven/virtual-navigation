@@ -23,23 +23,28 @@ const connectDB = async () => {
     
     console.log('🔗 Connecting to MongoDB with URI:', process.env.MONGODB_URI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
     
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10000, // 10 seconds timeout for serverless
-      connectTimeoutMS: 10000, // 10 seconds timeout for serverless
-      maxPoolSize: 1, // Single connection for serverless
-      minPoolSize: 0, // No minimum connections
-      maxIdleTimeMS: 10000, // Close connections after 10 seconds
-      serverApi: {
-        version: '1',
-        strict: false,
-        deprecationErrors: true,
-      },
-      // Serverless optimizations - allow buffering for better reliability
-      bufferCommands: true, // Enable buffering for serverless reliability
-      // Force close connections on process exit
-      retryWrites: true,
-      w: 'majority',
-    });
+const conn = await mongoose.connect(process.env.MONGODB_URI, {
+  serverSelectionTimeoutMS: 30000, // Increased to 30 seconds for serverless
+  connectTimeoutMS: 30000, // Increased to 30 seconds for serverless
+  maxPoolSize: 1, // Single connection for serverless
+  minPoolSize: 0, // No minimum connections
+  maxIdleTimeMS: 30000, // Keep connections alive longer (30 seconds)
+  socketTimeoutMS: 45000, // Socket timeout
+  heartbeatFrequencyMS: 10000, // Send heartbeat every 10 seconds
+  serverApi: {
+    version: '1',
+    strict: false,
+    deprecationErrors: true,
+  },
+  // Serverless optimizations - allow buffering for better reliability
+  bufferCommands: true, // Enable buffering for serverless reliability
+  // Force close connections on process exit
+  retryWrites: true,
+  w: 'majority',
+  // Additional serverless optimizations
+  compressors: ['zlib'],
+  zlibCompressionLevel: 6,
+});
     
     console.log(`✅ MongoDB Connected successfully!`);
     console.log(`📍 Host: ${conn.connection.host}`);
@@ -58,6 +63,34 @@ const connectDB = async () => {
     mongoose.connection.on('error', (error) => {
       console.error('❌ MongoDB connection error:', error);
     });
+
+    // Keep connection alive in serverless environment
+    if (process.env.VERCEL) {
+      console.log('🔄 Setting up serverless connection keep-alive...');
+      
+      // Ping the database every 25 seconds to keep connection alive
+      const keepAliveInterval = setInterval(async () => {
+        try {
+          if (mongoose.connection.readyState === 1) {
+            await mongoose.connection.db.admin().ping();
+            console.log('💓 Database keep-alive ping successful');
+          } else {
+            console.log('⚠️ Database not connected, skipping keep-alive ping');
+          }
+        } catch (error) {
+          console.error('❌ Keep-alive ping failed:', error.message);
+        }
+      }, 25000); // 25 seconds (Vercel functions timeout after 30s of inactivity)
+
+      // Clean up interval on process exit
+      process.on('SIGINT', () => {
+        clearInterval(keepAliveInterval);
+      });
+      
+      process.on('SIGTERM', () => {
+        clearInterval(keepAliveInterval);
+      });
+    }
     
     // Test the connection with a simple query
     const testResult = await mongoose.connection.db.admin().ping();

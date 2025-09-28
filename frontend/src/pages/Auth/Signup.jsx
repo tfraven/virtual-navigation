@@ -27,7 +27,7 @@ export default function Signup() {
   }, [form]);
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center py-12 px-4 relative z-0">
+    <div className="min-h-screen w-full bg-white flex items-center justify-center py-12 px-4 relative z-0 signup-page">
       <div className="w-full max-w-md relative z-10">
         {/* Brand / Title */}
         <div className="text-center mb-8">

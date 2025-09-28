@@ -219,107 +219,210 @@ const ViewerVideo360 = ({ videoUrl, height = 480 }) => {
   };
 
   return (
-    <div className="relative w-full bg-black rounded-xl overflow-hidden" style={{ height }}>
-      {/* Loading overlay */}
-      {isLoading && (
-        <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center z-20">
-          <div className="text-center text-white">
-            <div className="w-12 h-12 mx-auto mb-4 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-lg font-medium">Loading 360° Video...</p>
-            <p className="text-sm text-gray-300 mt-2">Please wait while the video loads</p>
-          </div>
-        </div>
-      )}
-
-      {/* Error overlay */}
-      {hasError && (
-        <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center z-20">
-          <div className="text-center text-white">
-            <div className="w-12 h-12 mx-auto mb-4 bg-red-500 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold">!</span>
-            </div>
-            <p className="text-lg font-medium">Failed to Load Video</p>
-            <p className="text-sm text-gray-300 mt-2">Please check your internet connection</p>
-          </div>
-        </div>
-      )}
-
-      {/* Video container */}
-      <div ref={containerRef} className="w-full h-full" />
-
-      {/* Control overlay */}
-      {!isLoading && !hasError && (
-        <div className="absolute bottom-4 left-4 right-4 z-10">
-          {/* Main controls */}
-          <div className="flex items-center justify-between bg-black bg-opacity-50 backdrop-blur-sm rounded-lg p-3 mb-3">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handlePlayPause}
-                className="p-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full transition-all duration-200"
-              >
-                {isPlaying ? <Pause size={20} className="text-white" /> : <Play size={20} className="text-white" />}
-              </button>
-              
-              <button
-                onClick={handleMuteToggle}
-                className="p-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full transition-all duration-200"
-              >
-                {isMuted ? <VolumeX size={20} className="text-white" /> : <Volume2 size={20} className="text-white" />}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleZoomOut}
-                className="p-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full transition-all duration-200"
-              >
-                <ZoomOut size={20} className="text-white" />
-              </button>
-              
-              <span className="text-white text-sm font-medium px-2">
-                {Math.round(zoomLevel * 100)}%
-              </span>
-              
-              <button
-                onClick={handleZoomIn}
-                className="p-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full transition-all duration-200"
-              >
-                <ZoomIn size={20} className="text-white" />
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleReset}
-                className="p-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full transition-all duration-200"
-                title="Reset View"
-              >
-                <RotateCcw size={20} className="text-white" />
-              </button>
-              
-              <button
-                onClick={handleFullscreen}
-                className="p-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full transition-all duration-200"
-                title="Fullscreen"
-              >
-                <Maximize size={20} className="text-white" />
-              </button>
+    <div className="w-full pb-4">
+      {/* Video Container */}
+      <div className="relative w-full bg-black rounded-xl overflow-hidden" style={{ height }}>
+        {/* Loading overlay */}
+        {isLoading && (
+          <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center z-20">
+            <div className="text-center text-white">
+              <div className="w-12 h-12 mx-auto mb-4 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-lg font-medium">Loading 360° Video...</p>
+              <p className="text-sm text-gray-300 mt-2">Please wait while the video loads</p>
             </div>
           </div>
+        )}
 
-          {/* Instructions */}
-          <div className="bg-black bg-opacity-50 backdrop-blur-sm rounded-lg p-3">
-            <div className="text-white text-sm text-center">
-              <p className="font-medium mb-1">360° Video Controls</p>
-              <div className="flex items-center justify-center gap-4 text-xs text-gray-300">
-                <span>🖱️ Drag to look around</span>
-                <span>🔍 Scroll to zoom</span>
-                <span>▶️ Click play/pause</span>
+        {/* Error overlay */}
+        {hasError && (
+          <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center z-20">
+            <div className="text-center text-white">
+              <div className="w-12 h-12 mx-auto mb-4 bg-red-500 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold">!</span>
               </div>
+              <p className="text-lg font-medium">Failed to Load Video</p>
+              <p className="text-sm text-gray-300 mt-2">Please check your internet connection</p>
+            </div>
+          </div>
+        )}
+
+        {/* Video container */}
+        <div ref={containerRef} className="w-full h-full" />
+      </div>
+
+    {/* Control Buttons - Now Below the Video */}
+    {!isLoading && !hasError && (
+      <div className="mt-6 mb-6 flex justify-center">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-3 bg-white border border-gray-200 rounded-xl sm:rounded-2xl px-2 sm:px-4 md:px-6 py-2 sm:py-3 shadow-lg max-w-full overflow-x-auto">
+          {/* Play/Pause Button */}
+          <button
+            onClick={handlePlayPause}
+            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            title={isPlaying ? 'Pause' : 'Play'}
+          >
+            {isPlaying ? <Pause size={20} style={{ color: 'white', stroke: 'white' }} /> : <Play size={20} style={{ color: 'white', stroke: 'white' }} />}
+          </button>
+
+          {/* Mute Button */}
+          <button
+            onClick={handleMuteToggle}
+            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            title={isMuted ? 'Unmute' : 'Mute'}
+          >
+            {isMuted ? <VolumeX size={20} style={{ color: 'white', stroke: 'white' }} /> : <Volume2 size={20} style={{ color: 'white', stroke: 'white' }} />}
+          </button>
+
+          <div className="w-px h-4 sm:h-6 md:h-8 bg-gray-300 flex-shrink-0"></div>
+
+          {/* Zoom Controls */}
+          <button
+            onClick={handleZoomOut}
+            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            title="Zoom Out"
+          >
+            <ZoomOut size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+          
+          <div className="flex items-center gap-1 sm:gap-2 bg-gray-100 rounded-full px-2 sm:px-3 md:px-4 py-1 sm:py-2 flex-shrink-0">
+            <span className="text-gray-700 text-xs sm:text-sm font-medium">{Math.round(zoomLevel * 100)}%</span>
+          </div>
+          
+          <button
+            onClick={handleZoomIn}
+            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            title="Zoom In"
+          >
+            <ZoomIn size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+
+          <div className="w-px h-4 sm:h-6 md:h-8 bg-gray-300 flex-shrink-0"></div>
+
+          {/* Reset Button */}
+          <button
+            onClick={handleReset}
+            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            title="Reset View"
+          >
+            <RotateCcw size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+          
+          {/* Fullscreen Button */}
+          <button
+            onClick={handleFullscreen}
+            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
+            style={{
+              background: '#15803d',
+              color: 'white',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#166534';
+              e.target.style.transform = 'scale(1.1)';
+              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = '#15803d';
+              e.target.style.transform = 'scale(1)';
+              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+            }}
+            title="Fullscreen"
+          >
+            <Maximize size={20} style={{ color: 'white', stroke: 'white' }} />
+          </button>
+        </div>
+      </div>
+    )}
+
+    {/* Instructions - Below Controls */}
+    {!isLoading && !hasError && (
+      <div className="mt-4 text-center">
+        <div className="bg-green-600 bg-opacity-90 backdrop-blur-sm rounded-lg p-3 inline-block">
+          <div className="text-white text-sm text-center">
+            <p className="font-medium mb-1">360° Video Controls</p>
+            <div className="flex items-center justify-center gap-4 text-xs text-gray-300">
+              <span>🖱️ Drag to look around</span>
+              <span>🔍 Scroll to zoom</span>
+              <span>▶️ Click play/pause</span>
             </div>
           </div>
         </div>
-      )}
+      </div>
+    )}
     </div>
   );
 };

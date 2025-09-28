@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { Eye, EyeOff, Mail, Lock, AlertCircle, XCircle } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, AlertCircle } from 'lucide-react';
 
 const Login = () => {
   // Clean, separate state management for better readability
@@ -171,14 +171,14 @@ const Login = () => {
   }, [getFieldStatus]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center py-12 px-4">
+    <div className="login-page min-h-screen bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-white rounded-lg flex items-center justify-center mb-4 shadow-lg">
+          <div className="mx-auto w-16 h-16 bg-white rounded-lg flex items-center justify-center mb-4 shadow-lg flex-shrink-0">
             <img
               src="/Navbar.png"
               alt="SAU Logo"
-              className="w-12 h-12 object-contain"
+              className="w-12 h-12 object-contain mx-auto"
             />
           </div>
           <h2 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h2>
@@ -217,9 +217,6 @@ const Login = () => {
                   aria-describedby={errors.email ? 'email-error' : undefined}
                 />
 
-                {getFieldStatus('email') === 'error' && (
-                  <XCircle className="absolute right-3 top-1/2 transform -translate-y-1/2 text-red-500" size={20} />
-                )}
               </div>
               {errors.email && touched.email && (
                 <p id="email-error" className="mt-2 text-sm text-red-600 flex items-center gap-1 animate-in slide-in-from-top-1 duration-200">
@@ -259,9 +256,6 @@ const Login = () => {
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
 
-                {getFieldStatus('password') === 'error' && (
-                  <XCircle className="absolute right-10 top-1/2 transform -translate-y-1/2 text-red-500" size={20} />
-                )}
               </div>
               {errors.password && touched.password && (
                 <p id="password-error" className="mt-2 text-sm text-red-600 flex items-center gap-1 animate-in slide-in-from-top-1 duration-200">

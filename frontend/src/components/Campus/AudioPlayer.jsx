@@ -72,59 +72,57 @@ const AudioPlayer = ({ audioUrl, title = 'Audio Guide', volume = 1 }) => {
   return (
     <div className="audio-player">
       {/* Main Controls */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
         {/* Play/Pause Button */}
         <button
           onClick={togglePlay}
           disabled={loading || error}
-          className="audio-button"
+          className="audio-button flex-shrink-0"
           title={isPlaying ? 'Pause' : 'Play'}
         >
           {loading ? (
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : isPlaying ? (
-            <Pause size={20} />
+            <Pause size={20} style={{ color: 'white', stroke: 'white', fill: 'none', strokeWidth: 2 }} />
           ) : (
-            <Play size={20} />
+            <Play size={20} style={{ color: 'white', stroke: 'white', fill: 'none', strokeWidth: 2 }} />
           )}
         </button>
 
         {/* Skip Controls */}
-        <div className="flex gap-2">
+        <div className="flex gap-1 sm:gap-2">
           <button
             onClick={skipBackward}
-            className="w-8 h-8 flex items-center justify-center bg-green-100 hover:bg-green-200 text-green-700 rounded-full transition-colors border border-green-200"
+            className="audio-button flex-shrink-0"
             title="Skip backward 10s"
             disabled={loading || error}
           >
-            <SkipBack size={14} />
+            <SkipBack size={20} style={{ color: 'white', stroke: 'white', fill: 'none', strokeWidth: 2 }} />
           </button>
           <button
             onClick={skipForward}
-            className="w-8 h-8 flex items-center justify-center bg-green-100 hover:bg-green-200 text-green-700 rounded-full transition-colors border border-green-200"
+            className="audio-button flex-shrink-0"
             title="Skip forward 10s"
             disabled={loading || error}
           >
-            <SkipForward size={14} />
+            <SkipForward size={20} style={{ color: 'white', stroke: 'white', fill: 'none', strokeWidth: 2 }} />
           </button>
         </div>
 
         {/* Track Info */}
         <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-gray-800 text-sm truncate">{title}</h4>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs text-gray-500">{formatTime(currentTime)}</span>
+          <h4 className="font-medium text-gray-800 text-xs sm:text-sm md:text-base truncate">{title}</h4>
+          <div className="flex items-center gap-1 sm:gap-2 mt-1">
+            <span className="text-xs text-gray-500 flex-shrink-0">{formatTime(currentTime)}</span>
             <div className="flex-1 h-1 bg-gray-300 rounded-full overflow-hidden cursor-pointer" onClick={handleSeek}>
               <div
                 className="h-full bg-green-600 transition-all duration-300"
                 style={{ width: `${(currentTime / duration) * 100}%` }}
               />
             </div>
-            <span className="text-xs text-gray-500">{formatTime(duration)}</span>
+            <span className="text-xs text-gray-500 flex-shrink-0">{formatTime(duration)}</span>
           </div>
         </div>
-
-
       </div>
 
 

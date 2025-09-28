@@ -36,6 +36,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
   const [uploadStatus, setUploadStatus] = useState({});
   const [perFileUploads, setPerFileUploads] = useState({ images: [], audio: [], video: null, view360: null });
   const [existingMedia, setExistingMedia] = useState({ images: [], audio: [], video: null, view360: null });
+  const [fileDescriptions, setFileDescriptions] = useState({ images: [], audio: [], video: '', view360: '' });
 
   const categories = [
     { value: "academic", label: "Academic" },
@@ -92,6 +93,11 @@ const LocationModal = ({ location, onSave, onClose }) => {
         ...prev,
         images: selected.map(f => ({ name: f.name, status: 'pending' }))
       }));
+      // Initialize descriptions for new images
+      setFileDescriptions(prev => ({
+        ...prev,
+        images: [...prev.images, ...selected.map(() => '')]
+      }));
     } else if (name === 'audio') {
       const selected = Array.from(files);
       setFormData((prev) => ({ ...prev, audio: selected }));
@@ -100,6 +106,11 @@ const LocationModal = ({ location, onSave, onClose }) => {
         ...prev,
         audio: selected.map(f => ({ name: f.name, status: 'pending' }))
       }));
+      // Initialize descriptions for new audio files
+      setFileDescriptions(prev => ({
+        ...prev,
+        audio: [...prev.audio, ...selected.map(() => '')]
+      }));
     } else {
       setFormData((prev) => ({
         ...prev,
@@ -107,6 +118,13 @@ const LocationModal = ({ location, onSave, onClose }) => {
       }));
       setUploadStatus(prev => ({ ...prev, [name]: 'pending' }));
       setPerFileUploads(prev => ({ ...prev, [name]: files[0] ? { name: files[0].name, status: 'pending' } : null }));
+      // Initialize description for single file
+      if (files[0]) {
+        setFileDescriptions(prev => ({
+          ...prev,
+          [name]: ''
+        }));
+      }
     }
   };
 
@@ -121,9 +139,31 @@ const LocationModal = ({ location, onSave, onClose }) => {
     }
   };
 
+  const handleDescriptionChange = (type, index, value) => {
+    setFileDescriptions(prev => {
+      const newDescriptions = { ...prev };
+      if (type === 'images' || type === 'audio') {
+        newDescriptions[type] = [...prev[type]];
+        newDescriptions[type][index] = value;
+      } else {
+        newDescriptions[type] = value;
+      }
+      return newDescriptions;
+    });
+  };
+
   // Upload files to Cloudinary and return URLs
   const uploadFiles = async () => {
-    const uploadData = { ...formData };
+    const uploadData = { 
+      ...formData,
+      coordinates: {
+        latitude: parseFloat(formData.latitude),
+        longitude: parseFloat(formData.longitude)
+      }
+    };
+    // Remove the individual latitude/longitude fields since we're using coordinates object
+    delete uploadData.latitude;
+    delete uploadData.longitude;
 
     try {
       // Upload images
@@ -148,6 +188,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
           });
         }
         uploadData.imageUrls = imageUrls;
+        uploadData.imageDescriptions = fileDescriptions.images.slice(-imageUrls.length); // Get descriptions for uploaded images
         uploadData.images = []; // Clear file objects
 
         setUploadStatus(prev => ({ ...prev, images: 'completed' }));
@@ -175,6 +216,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
           });
         }
         uploadData.audioUrls = audioUrls;
+        uploadData.audioDescriptions = fileDescriptions.audio.slice(-audioUrls.length); // Get descriptions for uploaded audio
         uploadData.audio = [];
         setUploadStatus(prev => ({ ...prev, audio: 'completed' }));
       }
@@ -186,6 +228,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
         setPerFileUploads(prev => ({ ...prev, video: { name: formData.video.name, status: 'uploading' } }));
         const videoUrl = await uploadVideo(formData.video, (msg) => setUploadProgress(`Video: ${msg}`));
         uploadData.videoUrl = videoUrl;
+        uploadData.videoDescription = fileDescriptions.video; // Include video description
         uploadData.video = null; // Clear file object
 
         setUploadStatus(prev => ({ ...prev, video: 'completed' }));
@@ -199,6 +242,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
         setPerFileUploads(prev => ({ ...prev, view360: { name: formData.view360.name, status: 'uploading' } }));
         const view360Url = await upload360Image(formData.view360, (msg) => setUploadProgress(`360°: ${msg}`));
         uploadData.view360Url = view360Url;
+        uploadData.view360Description = fileDescriptions.view360; // Include 360 image description
         uploadData.view360 = null; // Clear file object
 
         setUploadStatus(prev => ({ ...prev, view360: 'completed' }));
@@ -226,7 +270,13 @@ const LocationModal = ({ location, onSave, onClose }) => {
       const uploadData = await uploadFiles();
 
       // Merge with existing when editing
-      const payload = { ...uploadData };
+      const payload = { 
+        ...uploadData,
+        coordinates: {
+          latitude: parseFloat(formData.latitude),
+          longitude: parseFloat(formData.longitude)
+        }
+      };
       if (location) {
         payload.imageUrls = (uploadData.imageUrls && uploadData.imageUrls.length > 0)
           ? [...existingMedia.images, ...uploadData.imageUrls]
@@ -496,6 +546,25 @@ const LocationModal = ({ location, onSave, onClose }) => {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Upload multiple photos for this location gallery.</p>
+              
+              {/* Image Descriptions */}
+              {formData.images && formData.images.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Image Descriptions</label>
+                  {formData.images.map((file, index) => (
+                    <div key={index} className="flex gap-2">
+                      <span className="text-xs text-gray-500 mt-2 w-20 truncate">{file.name}</span>
+                      <input
+                        type="text"
+                        placeholder="Enter description for this image"
+                        value={fileDescriptions.images[index] || ''}
+                        onChange={(e) => handleDescriptionChange('images', index, e.target.value)}
+                        className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -524,6 +593,25 @@ const LocationModal = ({ location, onSave, onClose }) => {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">MP3/WAV recommended. You can upload multiple audio files.</p>
+              
+              {/* Audio Descriptions */}
+              {formData.audio && formData.audio.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Audio Descriptions</label>
+                  {formData.audio.map((file, index) => (
+                    <div key={index} className="flex gap-2">
+                      <span className="text-xs text-gray-500 mt-2 w-20 truncate">{file.name}</span>
+                      <input
+                        type="text"
+                        placeholder="Enter description for this audio"
+                        value={fileDescriptions.audio[index] || ''}
+                        onChange={(e) => handleDescriptionChange('audio', index, e.target.value)}
+                        className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -547,6 +635,20 @@ const LocationModal = ({ location, onSave, onClose }) => {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Upload an equirectangular 360 video for immersive view. Re-upload to replace.</p>
+              
+              {/* Video Description */}
+              {formData.video && (
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Video Description</label>
+                  <input
+                    type="text"
+                    placeholder="Enter description for this video"
+                    value={fileDescriptions.video || ''}
+                    onChange={(e) => handleDescriptionChange('video', 0, e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                  />
+                </div>
+              )}
             </div>
 
             <div>
@@ -570,6 +672,20 @@ const LocationModal = ({ location, onSave, onClose }) => {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Upload a 360 equirectangular image for fallback if no video.</p>
+              
+              {/* 360° Image Description */}
+              {formData.view360 && (
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">360° Image Description</label>
+                  <input
+                    type="text"
+                    placeholder="Enter description for this 360° image"
+                    value={fileDescriptions.view360 || ''}
+                    onChange={(e) => handleDescriptionChange('view360', 0, e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Upload Progress */}
