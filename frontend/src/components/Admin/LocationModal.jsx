@@ -87,11 +87,14 @@ const LocationModal = ({ location, onSave, onClose }) => {
     const { name, files } = e.target;
     if (name === "images") {
       const selected = Array.from(files);
-      setFormData((prev) => ({ ...prev, images: selected }));
+      setFormData((prev) => ({ 
+        ...prev, 
+        images: [...prev.images, ...selected] // Append new files to existing ones
+      }));
       setUploadStatus(prev => ({ ...prev, images: 'pending' }));
       setPerFileUploads(prev => ({
         ...prev,
-        images: selected.map(f => ({ name: f.name, status: 'pending' }))
+        images: [...prev.images, ...selected.map(f => ({ name: f.name, status: 'pending' }))]
       }));
       // Initialize descriptions for new images
       setFileDescriptions(prev => ({
@@ -100,11 +103,14 @@ const LocationModal = ({ location, onSave, onClose }) => {
       }));
     } else if (name === 'audio') {
       const selected = Array.from(files);
-      setFormData((prev) => ({ ...prev, audio: selected }));
+      setFormData((prev) => ({ 
+        ...prev, 
+        audio: [...prev.audio, ...selected] // Append new files to existing ones
+      }));
       setUploadStatus(prev => ({ ...prev, audio: 'pending' }));
       setPerFileUploads(prev => ({
         ...prev,
-        audio: selected.map(f => ({ name: f.name, status: 'pending' }))
+        audio: [...prev.audio, ...selected.map(f => ({ name: f.name, status: 'pending' }))]
       }));
       // Initialize descriptions for new audio files
       setFileDescriptions(prev => ({
@@ -155,31 +161,26 @@ const LocationModal = ({ location, onSave, onClose }) => {
   // Upload files to Cloudinary and return URLs
   const uploadFiles = async () => {
     const uploadData = { 
-      ...formData,
-      coordinates: {
-        latitude: parseFloat(formData.latitude),
-        longitude: parseFloat(formData.longitude)
-      }
+      ...formData
     };
-    // Remove the individual latitude/longitude fields since we're using coordinates object
-    delete uploadData.latitude;
-    delete uploadData.longitude;
+    // Don't delete latitude/longitude fields as they're needed later
 
     try {
-      // Upload images
-      if (formData.images && formData.images.length > 0) {
+      // Upload images (only process File objects, not existing URLs)
+      const newImageFiles = formData.images.filter(file => file instanceof File);
+      if (newImageFiles.length > 0) {
         setUploadProgress('Compressing and uploading images...');
         setUploadStatus(prev => ({ ...prev, images: 'uploading' }));
 
         const imageUrls = [];
-        for (let i = 0; i < formData.images.length; i++) {
-          const file = formData.images[i];
+        for (let i = 0; i < newImageFiles.length; i++) {
+          const file = newImageFiles[i];
           setPerFileUploads(prev => {
             const next = [...prev.images];
             next[i] = { name: file.name, status: 'uploading' };
             return { ...prev, images: next };
           });
-          const urls = await uploadImages([file], (msg) => setUploadProgress(`Image ${i + 1}/${formData.images.length}: ${msg}`));
+          const urls = await uploadImages([file], (msg) => setUploadProgress(`Image ${i + 1}/${newImageFiles.length}: ${msg}`));
           imageUrls.push(urls[0]);
           setPerFileUploads(prev => {
             const next = [...prev.images];
@@ -189,25 +190,25 @@ const LocationModal = ({ location, onSave, onClose }) => {
         }
         uploadData.imageUrls = imageUrls;
         uploadData.imageDescriptions = fileDescriptions.images.slice(-imageUrls.length); // Get descriptions for uploaded images
-        uploadData.images = []; // Clear file objects
 
         setUploadStatus(prev => ({ ...prev, images: 'completed' }));
       }
 
-      // Upload audio (multiple)
-      if (formData.audio && formData.audio.length > 0) {
+      // Upload audio (multiple) - only process File objects
+      const newAudioFiles = formData.audio.filter(file => file instanceof File);
+      if (newAudioFiles.length > 0) {
         setUploadProgress('Uploading audio...');
         setUploadStatus(prev => ({ ...prev, audio: 'uploading' }));
         const audioUrls = [];
-        for (let i = 0; i < formData.audio.length; i++) {
-          const file = formData.audio[i];
+        for (let i = 0; i < newAudioFiles.length; i++) {
+          const file = newAudioFiles[i];
           setPerFileUploads(prev => {
             const next = [...prev.audio];
             next[i] = { name: file.name, status: 'uploading' };
             return { ...prev, audio: next };
           });
         
-          const url = await uploadAudio(file, (msg) => setUploadProgress(`Audio ${i + 1}/${formData.audio.length}: ${msg}`));
+          const url = await uploadAudio(file, (msg) => setUploadProgress(`Audio ${i + 1}/${newAudioFiles.length}: ${msg}`));
           audioUrls.push(url);
           setPerFileUploads(prev => {
             const next = [...prev.audio];
@@ -217,33 +218,31 @@ const LocationModal = ({ location, onSave, onClose }) => {
         }
         uploadData.audioUrls = audioUrls;
         uploadData.audioDescriptions = fileDescriptions.audio.slice(-audioUrls.length); // Get descriptions for uploaded audio
-        uploadData.audio = [];
+
         setUploadStatus(prev => ({ ...prev, audio: 'completed' }));
       }
 
-      // Upload video
-      if (formData.video) {
+      // Upload video - only process File objects
+      if (formData.video && formData.video instanceof File) {
         setUploadProgress('Uploading video...');
         setUploadStatus(prev => ({ ...prev, video: 'uploading' }));
         setPerFileUploads(prev => ({ ...prev, video: { name: formData.video.name, status: 'uploading' } }));
         const videoUrl = await uploadVideo(formData.video, (msg) => setUploadProgress(`Video: ${msg}`));
         uploadData.videoUrl = videoUrl;
         uploadData.videoDescription = fileDescriptions.video; // Include video description
-        uploadData.video = null; // Clear file object
 
         setUploadStatus(prev => ({ ...prev, video: 'completed' }));
         setPerFileUploads(prev => ({ ...prev, video: { name: prev.video?.name || 'video', status: 'completed' } }));
       }
 
-      // Upload 360° image
-      if (formData.view360) {
+      // Upload 360° image - only process File objects
+      if (formData.view360 && formData.view360 instanceof File) {
         setUploadProgress('Uploading 360° image...');
         setUploadStatus(prev => ({ ...prev, view360: 'uploading' }));
         setPerFileUploads(prev => ({ ...prev, view360: { name: formData.view360.name, status: 'uploading' } }));
         const view360Url = await upload360Image(formData.view360, (msg) => setUploadProgress(`360°: ${msg}`));
         uploadData.view360Url = view360Url;
         uploadData.view360Description = fileDescriptions.view360; // Include 360 image description
-        uploadData.view360 = null; // Clear file object
 
         setUploadStatus(prev => ({ ...prev, view360: 'completed' }));
         setPerFileUploads(prev => ({ ...prev, view360: { name: prev.view360?.name || '360 image', status: 'completed' } }));

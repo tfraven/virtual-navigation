@@ -16,8 +16,28 @@
             "dest": "/api/index.js"
         },
         {
+            "src": "/warmup",
+            "dest": "/server.js"
+        },
+        {
+            "src": "/health",
+            "dest": "/server.js"
+        },
+        {
             "src": "/(.*)",
-            "dest": "server.js"
+            "dest": "/server.js"
         }
-    ]
+    ],
+    "functions": {
+        "api/index.js": {
+            "maxDuration": 30
+        },
+        "server.js": {
+            "maxDuration": 30
+        }
+    },
+    "regions": ["iad1"],
+    "env": {
+        "NODE_ENV": "production"
+    }
 }

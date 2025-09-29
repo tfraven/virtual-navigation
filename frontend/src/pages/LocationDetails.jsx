@@ -147,7 +147,7 @@ const LocationDetails = () => {
         {process.env.NODE_ENV === 'development' && (
           <div className="mb-8">
             <div className="bg-yellow-50 rounded-2xl shadow-lg p-6 border border-yellow-200">
-              <h3 className="text-lg font-bold text-yellow-800 mb-4">Debug Info</h3>
+              <h3 className="text-lg font-bold text-yellow-800 mb-4">Loaction Info</h3>
               <div className="space-y-2 text-sm">
                 <p><strong>Images:</strong> {location.images ? location.images.length : 'None'}</p>
                 <p><strong>Image Descriptions:</strong> {location.imageDescriptions ? location.imageDescriptions.length : 'None'}</p>

@@ -23,8 +23,10 @@ function LayoutWithOptionalChrome({ children }) {
   const location = useLocation();
   const path = (location.pathname || '/').replace(/\/+$/, '') || '/';
   const hideAllChrome = path.startsWith('/signup'); // Signup is fully isolated
-  // Hide Navbar on all Admin and Super Admin routes (including subpaths)
-  const hideNavbarOnly = path.startsWith('/admin') || path.startsWith('/super-admin');
+  // Hide Navbar on all Admin routes (including subpaths)
+  const hideNavbarOnly = path.startsWith('/admin') || path.startsWith('/super-admin') || path.startsWith('/department-admin');
+  
+  
   return (
     <div className={`min-h-screen flex flex-col ${hideAllChrome ? 'bg-transparent' : 'bg-gray-50'}`}>
       {!hideAllChrome && !hideNavbarOnly && <Navbar />}
@@ -109,7 +111,6 @@ function App() {
           </Routes>
         </LayoutWithOptionalChrome>
       </Router>
-      <ScrollToTopButton />
     </AuthProvider>
   );
 }

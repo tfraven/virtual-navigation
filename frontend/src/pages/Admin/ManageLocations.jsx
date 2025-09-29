@@ -102,7 +102,7 @@ const ManageLocations = () => {
         // Provide a default department to satisfy older backends requiring it
         department: formData.department || 'general',
         category: formData.category,
-        coordinates: {
+        coordinates: formData.coordinates || {
           latitude: parseFloat(formData.latitude),
           longitude: parseFloat(formData.longitude)
         },

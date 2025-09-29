@@ -193,7 +193,7 @@ const Home = () => {
           <div className="campus-grid">
             <div className="campus-card">
               <img
-                src="https://images.pexels.com/photos/159775/library-books-bookshelves-159775.jpeg?auto=compress&cs=tinysrgb&w=500"
+                src="/central.jpg"
                 alt="Central Library"
               />
               <div className="card-body">

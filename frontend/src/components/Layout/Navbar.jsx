@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { Menu, X, User, LogOut, Settings, AlertCircle, CheckCircle, Mail, Lock } from 'lucide-react';
-import { authAPI } from '../../services/api.js';
+import { Menu, X, User, LogOut, Settings } from 'lucide-react';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showSignup, setShowSignup] = useState(false);
-  const { user, logout, isAuthenticated, login } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -20,45 +18,6 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   const navigate = useNavigate();
-
-  // Signup form state
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
-  const [signupLoading, setSignupLoading] = useState(false);
-  const [signupError, setSignupError] = useState('');
-  const [signupSuccess, setSignupSuccess] = useState('');
-
-  const handleSignupChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSignup = async (e) => {
-    e.preventDefault();
-    setSignupLoading(true);
-    setSignupError('');
-    setSignupSuccess('');
-    try {
-      // Call backend register API
-      const res = await authAPI.register({
-        name: form.name,
-        email: form.email,
-        password: form.password
-      });
-      // On success, log the user in
-      const loginRes = await login(form.email, form.password);
-      if (loginRes.success) {
-        setSignupSuccess('Signup successful! Welcome.');
-        setShowSignup(false);
-        setForm({ name: '', email: '', password: '' });
-      } else {
-        setSignupError('Signup succeeded but login failed. Please try logging in.');
-      }
-    } catch (err) {
-      const msg = err?.response?.data?.message || err?.response?.data?.error || err.message || 'Signup failed. Please try again.';
-      setSignupError(msg);
-    } finally {
-      setSignupLoading(false);
-    }
-  };
 
   const handleLogout = () => {
     logout();
@@ -74,155 +33,7 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Overlay and Signup Modal Only */}
-      {showSignup && (
-        <>
-          <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center">
-            <div className="max-w-md w-full max-h-[90vh] overflow-y-auto z-[101]">
-              {/* Signup Modal Content (unchanged) */}
-              <div className="text-center mb-6">
-                <div className="mx-auto w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mb-4 shadow-lg">
-                  <User className="text-white" size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-2">Sign Up</h2>
-                <p className="text-gray-600">Create your account to get started</p>
-              </div>
-              <div className="card shadow-xl">
-                <div className="flex items-center justify-between p-6 border-b border-gray-100 rounded-t-xl bg-gray-50">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-800">Account Information</h3>
-                    <p className="text-sm text-gray-500 mt-1">Fill in your details to create an account</p>
-                  </div>
-                  <button
-                    className="text-gray-400 hover:text-gray-700 transition-colors"
-                    onClick={() => setShowSignup(false)}
-                    aria-label="Close"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-                <form onSubmit={async (e) => {
-                  e.preventDefault();
-                  setSignupLoading(true);
-                  setSignupError('');
-                  setSignupSuccess('');
-                  try {
-                    await authAPI.register({
-                      name: form.name,
-                      email: form.email,
-                      password: form.password
-                    });
-                    setSignupSuccess('Signup successful! Redirecting to login...');
-                    setTimeout(() => {
-                      setShowSignup(false);
-                      setForm({ name: '', email: '', password: '' });
-                      navigate('/login');
-                    }, 1200);
-                  } catch (err) {
-                    const msg = err?.response?.data?.message || err?.response?.data?.error || err.message || 'Signup failed. Please try again.';
-                    setSignupError(msg);
-                  } finally {
-                    setSignupLoading(false);
-                  }
-                }} className="p-6">
-                  {/* General Error Display */}
-                  {signupError && (
-                    <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 animate-in slide-in-from-top-2 duration-300">
-                      <AlertCircle className="text-red-500 flex-shrink-0" size={20} />
-                      <span className="text-red-700 text-sm">{signupError}</span>
-                    </div>
-                  )}
-                  {/* Success Display */}
-                  {signupSuccess && (
-                    <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3 animate-in slide-in-from-top-2 duration-300">
-                      <CheckCircle className="text-green-500 flex-shrink-0" size={20} />
-                      <span className="text-green-700 text-sm">{signupSuccess}</span>
-                    </div>
-                  )}
-                  {/* Name Field */}
-                  <div className="form-group">
-                    <label htmlFor="signup-name" className="form-label">
-                      <User className="inline w-4 h-4 mr-2" />
-                      Full Name
-                      <span className="text-red-500 ml-1">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="signup-name"
-                      name="name"
-                      value={form.name}
-                      onChange={handleSignupChange}
-                      className="form-input"
-                      placeholder="Enter your full name"
-                      required
-                      autoComplete="name"
-                    />
-                  </div>
-                  {/* Email Field */}
-                  <div className="form-group">
-                    <label htmlFor="signup-email" className="form-label">
-                      <Mail className="inline w-4 h-4 mr-2" />
-                      Email Address
-                      <span className="text-red-500 ml-1">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      id="signup-email"
-                      name="email"
-                      value={form.email}
-                      onChange={handleSignupChange}
-                      className="form-input"
-                      placeholder="Enter your email address"
-                      required
-                      autoComplete="email"
-                    />
-                  </div>
-                  {/* Password Field */}
-                  <div className="form-group">
-                    <label htmlFor="signup-password" className="form-label">
-                      <Lock className="inline w-4 h-4 mr-2" />
-                      Password
-                      <span className="text-red-500 ml-1">*</span>
-                    </label>
-                    <input
-                      type="password"
-                      id="signup-password"
-                      name="password"
-                      value={form.password}
-                      onChange={handleSignupChange}
-                      className="form-input"
-                      placeholder="Create a password"
-                      required
-                      autoComplete="new-password"
-                    />
-                  </div>
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={signupLoading}
-                    className={`btn w-full text-lg py-3 mb-6 transition-all duration-200 ${signupLoading
-                      ? 'bg-gray-400 cursor-not-allowed'
-                      : 'btn-primary hover:shadow-lg transform hover:-translate-y-0.5'
-                      }`}
-                  >
-                    {signupLoading ? (
-                      <div className="flex items-center justify-center gap-2">
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Creating Account...
-                      </div>
-                    ) : (
-                      'Create Account'
-                    )}
-                  </button>
-                </form>
-               
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-      {/* Normal Navbar and children (only if not showSignup) */}
-      {!showSignup && (
+      {/* Navbar */}
         <nav className={`${scrolled ? 'bg-white/80 backdrop-blur-md shadow-lg' : 'bg-white/60 backdrop-blur-md shadow'} sticky top-0 z-50 transition-colors`}
           style={{ borderBottom: '1px solid rgba(16, 185, 129, 0.25)' }}>
           <div className="container">
@@ -231,7 +42,7 @@ const Navbar = () => {
               <Link to="/" className="flex items-center gap-3">
                 <div className="w-20 h-20 bg-white-600 rounded-lg flex items-center justify-center">
                   <img
-                    src="/Navbar.png"
+                    src="/signup.png"
                     alt="SAU Logo"
                     className="w-15 h-15 object-contain"
                   />
@@ -350,14 +161,14 @@ const Navbar = () => {
                       Login
                     </Link>
 
-                    <button
+                    <Link
+                      to="/signup"
                       className="signup-btn w-32 px-5 py-2 text-lg font-semibold text-center rounded-xl
                            shadow-sm transition-all duration-300 ease-in-out flex items-center justify-center
                            hover:scale-105 hover:shadow-lg"
-                      onClick={() => setShowSignup(true)}
                     >
                       Sign Up
-                    </button>
+                    </Link>
                   </div>
                 )}
               </div>
@@ -471,17 +282,15 @@ const Navbar = () => {
                       >
                         Login
                       </Link>
-                      <button
+                      <Link
+                        to="/signup"
                         className="signup-btn px-5 py-2 text-lg font-semibold rounded-xl
                              shadow-sm transition-all duration-300 ease-in-out
                              hover:scale-105 hover:shadow-lg"
-                        onClick={() => {
-                          setShowSignup(true);
-                          setIsOpen(false);
-                        }}
+                        onClick={() => setIsOpen(false)}
                       >
                         Sign Up
-                      </button>
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -489,7 +298,6 @@ const Navbar = () => {
             )}
           </div>
         </nav>
-      )}
     </>
   );
 };

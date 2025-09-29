@@ -54,7 +54,7 @@ const About = () => {
   ];
 
   const stats = [
-    { number: '5,000+', label: 'Students', description: 'Currently enrolled' },
+    { number: '500+', label: 'Students', description: 'Currently enrolled' },
     { number: '500+', label: 'Faculty', description: 'Expert professors & researchers' },
     { number: '40+', label: 'Programs', description: 'Undergraduate & graduate' },
     { number: '47', label: 'Years', description: 'Of educational excellence' }

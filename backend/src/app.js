@@ -49,72 +49,70 @@ const initializeDatabase = async () => {
 // Initialize database connection
 initializeDatabase();
 
-// Enhanced database connection middleware with robust retry logic for serverless
+// Optimized database connection middleware with fast retry logic for serverless
 const checkDatabaseConnection = async (req, res, next) => {
-  // If already connected, proceed
+  // If already connected, proceed immediately
   if (mongoose.connection.readyState === 1) {
     return next();
   }
   
-  // In serverless environment, try to reconnect with enhanced retry logic
+  // In serverless environment, try to reconnect with fast retry logic
   if (process.env.VERCEL && (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 2)) {
-    console.log(`🔄 Serverless: Attempting to reconnect to database... Current state: ${mongoose.connection.readyState}`);
+    console.log(`🔄 Serverless: Fast reconnection attempt... State: ${mongoose.connection.readyState}`);
     
-    const maxAttempts = 30; // Increased from 10 to 30 for better reliability
+    const maxAttempts = 10; // Reduced for faster failure detection
     let attempts = 0;
     
     try {
-      // Force close existing connection if it's in a bad state
+      // Fast cleanup of bad connections
       if (mongoose.connection.readyState === 2) {
-        console.log('🔌 Closing existing connection...');
-        await mongoose.connection.close();
-        // Wait longer for connection to close properly
-        await new Promise(resolve => setTimeout(resolve, 500));
+        console.log('🔌 Fast closing existing connection...');
+        mongoose.connection.close().catch(() => {}); // Non-blocking close
+        await new Promise(resolve => setTimeout(resolve, 100)); // Shorter wait
       }
       
-      // Wait a moment before reconnecting
-      await new Promise(resolve => setTimeout(resolve, 200));
-      
-      // Attempt to reconnect
+      // Fast reconnection attempt
       await connectDB();
       
-      // Wait for connection to be established with more patience
+      // Quick connection verification
       while (mongoose.connection.readyState !== 1 && attempts < maxAttempts) {
-        await new Promise(resolve => setTimeout(resolve, 200));
+        await new Promise(resolve => setTimeout(resolve, 100)); // Faster polling
         attempts++;
-        console.log(`⏳ Waiting for connection... Attempt ${attempts}/${maxAttempts}, State: ${mongoose.connection.readyState}`);
+        if (attempts % 5 === 0) { // Log every 5 attempts
+          console.log(`⏳ Fast reconnection attempt ${attempts}/${maxAttempts}, State: ${mongoose.connection.readyState}`);
+        }
       }
       
       if (mongoose.connection.readyState === 1) {
-        console.log('✅ Database reconnected successfully');
+        console.log('✅ Database reconnected successfully (fast path)');
         return next();
       } else {
-        console.log(`❌ Database reconnection failed after ${maxAttempts} attempts. Final state: ${mongoose.connection.readyState}`);
+        console.log(`❌ Fast reconnection failed after ${maxAttempts} attempts. State: ${mongoose.connection.readyState}`);
         
-        // Fallback: Try a fresh connection by disconnecting completely
+        // Emergency fallback: Force fresh connection
         try {
-          console.log('🔄 Attempting fresh connection...');
+          console.log('🔄 Emergency fresh connection...');
           await mongoose.disconnect();
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          await new Promise(resolve => setTimeout(resolve, 200));
           await connectDB();
           
-          // Wait for fresh connection
+          // Quick verification
           let freshAttempts = 0;
-          while (mongoose.connection.readyState !== 1 && freshAttempts < 15) {
-            await new Promise(resolve => setTimeout(resolve, 200));
+          while (mongoose.connection.readyState !== 1 && freshAttempts < 5) {
+            await new Promise(resolve => setTimeout(resolve, 100));
             freshAttempts++;
           }
           
           if (mongoose.connection.readyState === 1) {
-            console.log('✅ Fresh database connection established');
+            console.log('✅ Emergency database connection established');
             return next();
           }
         } catch (freshError) {
-          console.error('❌ Fresh connection attempt failed:', freshError);
+          console.error('❌ Emergency connection failed:', freshError.message);
         }
       }
     } catch (error) {
-      console.error('❌ Database reconnection failed:', error);
+      console.error('❌ Fast database reconnection failed:', error.message);
     }
   }
   
@@ -315,6 +313,47 @@ app.get('/health/db', async (req, res) => {
 // Root message
 app.get('/', (req, res) => {
   res.send('Server is live');
+});
+
+// Warm-up endpoint to pre-load database connection (Vercel optimization)
+app.get('/warmup', async (req, res) => {
+  try {
+    console.log('🔥 Warm-up endpoint called - pre-loading database connection');
+    
+    // Force database connection if not connected
+    if (mongoose.connection.readyState !== 1) {
+      await connectDB();
+    }
+    
+    // Pre-load some basic data to warm up the connection
+    const Location = require('./models/Location');
+    const User = require('./models/User');
+    
+    // Simple queries to warm up the database
+    await Promise.all([
+      Location.countDocuments({ isActive: true }).limit(1),
+      User.countDocuments().limit(1)
+    ]);
+    
+    console.log('✅ Warm-up completed successfully');
+    res.json({
+      success: true,
+      message: 'Database warmed up successfully',
+      timestamp: new Date().toISOString(),
+      database: {
+        connected: mongoose.connection.readyState === 1,
+        state: mongoose.connection.readyState
+      }
+    });
+  } catch (error) {
+    console.error('❌ Warm-up failed:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Warm-up failed',
+      error: error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
 });
 
 // Database test endpoint

@@ -176,7 +176,7 @@ const Login = () => {
         <div className="text-center mb-8">
           <div className="mx-auto w-16 h-16 bg-white rounded-lg flex items-center justify-center mb-4 shadow-lg flex-shrink-0">
             <img
-              src="/Navbar.png"
+              src="/signup.png"
               alt="SAU Logo"
               className="w-12 h-12 object-contain mx-auto"
             />

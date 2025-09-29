@@ -8,14 +8,57 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+// Simple in-memory cache for locations (serverless-friendly)
+const locationCache = {
+  data: null,
+  timestamp: 0,
+  ttl: 30000, // 30 seconds cache
+};
+
+// Cache helper functions
+const getCachedLocations = () => {
+  const now = Date.now();
+  if (locationCache.data && (now - locationCache.timestamp) < locationCache.ttl) {
+    return locationCache.data;
+  }
+  return null;
+};
+
+const setCachedLocations = (data) => {
+  locationCache.data = data;
+  locationCache.timestamp = Date.now();
+};
+
+const clearLocationCache = () => {
+  locationCache.data = null;
+  locationCache.timestamp = 0;
+};
+
 const getAllLocations = async (req, res) => {
   try {
     const { page = 1, limit = 10, department, search, isActive } = req.query;
     const { skip, limit: limitNumber } = getPaginationOptions(page, limit);
 
+    // Check if we can use cached data (only for basic queries without filters)
+    const hasFilters = department || search || isActive;
+    if (!hasFilters && page == 1 && limit <= 50) {
+      const cachedData = getCachedLocations();
+      if (cachedData) {
+        console.log('🚀 Returning cached locations data');
+        return res.json(cachedData);
+      }
+    }
+
     // Graceful fallback when DB is not connected (e.g., missing env on serverless)
     const mongoose = require('mongoose');
     if (mongoose.connection.readyState !== 1) {
+      // Try to return cached data even if DB is down
+      const cachedData = getCachedLocations();
+      if (cachedData) {
+        console.log('⚠️ Database down, returning cached locations');
+        return res.json(cachedData);
+      }
+      
       return res.json(
         formatSuccessResponse(
           { locations: [], pagination: { page: parseInt(page), limit: limitNumber, total: 0, pages: 0 } },
@@ -24,15 +67,45 @@ const getAllLocations = async (req, res) => {
       );
     }
 
+    // Build optimized query
     const filter = {};
     if (department) filter.department = new RegExp(department, 'i');
     if (search) filter.$or = [{ name: new RegExp(search, 'i') }, { description: new RegExp(search, 'i') }];
     if (typeof isActive === 'string') filter.isActive = isActive === 'true'; else filter.isActive = true;
-    const locations = await Location.find(filter).populate('createdBy', 'name email').skip(skip).limit(limitNumber).sort({ createdAt: -1 });
+    
+    // Optimized query with select only needed fields for better performance
+    const locations = await Location.find(filter)
+      .select('name description department category coordinates images audio video view360 isActive createdAt createdBy')
+      .populate('createdBy', 'name email')
+      .skip(skip)
+      .limit(limitNumber)
+      .sort({ createdAt: -1 })
+      .lean(); // Use lean() for better performance
+    
     const total = await Location.countDocuments(filter);
-    res.json(formatSuccessResponse({ locations, pagination: { page: parseInt(page), limit: limitNumber, total, pages: Math.ceil(total / limitNumber) } }, 'Locations retrieved successfully'));
+    
+    const result = formatSuccessResponse(
+      { locations, pagination: { page: parseInt(page), limit: limitNumber, total, pages: Math.ceil(total / limitNumber) } }, 
+      'Locations retrieved successfully'
+    );
+
+    // Cache the result if it's a basic query
+    if (!hasFilters && page == 1 && limit <= 50) {
+      setCachedLocations(result);
+      console.log('💾 Cached locations data');
+    }
+
+    res.json(result);
   } catch (error) {
     console.error('Get all locations error:', error);
+    
+    // Try to return cached data on error
+    const cachedData = getCachedLocations();
+    if (cachedData) {
+      console.log('⚠️ Error occurred, returning cached locations');
+      return res.json(cachedData);
+    }
+    
     // Graceful fallback: return empty list instead of 500
     const { page = 1, limit = 10 } = req.query;
     const { limit: limitNumber } = getPaginationOptions(page, limit);
@@ -74,6 +147,11 @@ const createLocation = async (req, res) => {
     if (view360Url) location.view360 = view360Url;
     await location.save();
     await location.populate('createdBy', 'name email');
+    
+    // Clear cache when new location is created
+    clearLocationCache();
+    console.log('🗑️ Location cache cleared after creation');
+    
     res.status(201).json(formatSuccessResponse(location, 'Location created successfully'));
   } catch (error) {
     console.error('Create location error:', error);
@@ -108,6 +186,11 @@ const updateLocation = async (req, res) => {
     if (videoUrl !== undefined) updateData.video = videoUrl;
     if (view360Url !== undefined) updateData.view360 = view360Url;
     const updatedLocation = await Location.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).populate('createdBy', 'name email');
+    
+    // Clear cache when location is updated
+    clearLocationCache();
+    console.log('🗑️ Location cache cleared after update');
+    
     res.json(formatSuccessResponse(updatedLocation, 'Location updated successfully'));
   } catch (error) {
     console.error('Update location error:', error);
@@ -129,6 +212,11 @@ const deleteLocation = async (req, res) => {
     if (location.audio) await deleteFile(path.join('./uploads/audio', path.basename(location.audio)));
     if (location.view360) await deleteFile(path.join('./uploads/360views', path.basename(location.view360)));
     await Location.findByIdAndDelete(id);
+    
+    // Clear cache when location is deleted
+    clearLocationCache();
+    console.log('🗑️ Location cache cleared after deletion');
+    
     res.json(formatSuccessResponse(null, 'Location deleted successfully'));
   } catch (error) {
     console.error('Delete location error:', error);
