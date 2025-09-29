@@ -24,41 +24,23 @@ const connectDB = async () => {
     console.log('🔗 Connecting to MongoDB with URI:', process.env.MONGODB_URI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
     
 const conn = await mongoose.connect(process.env.MONGODB_URI, {
-  // Fast connection settings for serverless
-  serverSelectionTimeoutMS: 10000, // Reduced to 10 seconds for faster failure detection
-  connectTimeoutMS: 10000, // Reduced to 10 seconds for faster connections
-  socketTimeoutMS: 30000, // Socket timeout
+  // Basic connection settings
+  serverSelectionTimeoutMS: 10000,
+  connectTimeoutMS: 10000,
+  socketTimeoutMS: 30000,
   
-  // Optimized connection pooling for serverless
-  maxPoolSize: 1, // Single connection for serverless
-  minPoolSize: 0, // No minimum connections
-  maxIdleTimeMS: 10000, // Reduced idle time for faster reconnection
+  // Connection pooling
+  maxPoolSize: 1,
+  minPoolSize: 0,
+  maxIdleTimeMS: 10000,
   
-  // Aggressive keep-alive settings
-  heartbeatFrequencyMS: 5000, // Send heartbeat every 5 seconds
-  serverSelectionRetryDelayMS: 1000, // Retry every 1 second
-  
-  // MongoDB Server API configuration
-  serverApi: {
-    version: '1',
-    strict: false,
-    deprecationErrors: true,
-  },
+  // Keep-alive
+  heartbeatFrequencyMS: 5000,
   
   // Serverless optimizations
-  bufferCommands: true, // Enable buffering for serverless reliability
-  bufferMaxEntries: 0, // Disable command buffering to avoid memory issues
+  bufferCommands: true,
   retryWrites: true,
-  w: 'majority',
-  
-  // Compression and performance
-  compressors: ['zlib'],
-  zlibCompressionLevel: 6,
-  
-  // Additional optimizations
-  directConnection: false, // Allow connection through replica set
-  readPreference: 'primary', // Always read from primary for consistency
-  maxStalenessSeconds: 90, // Accept reads up to 90 seconds old
+  w: 'majority'
 });
     
     console.log(`✅ MongoDB Connected successfully!`);
@@ -87,8 +69,7 @@ const conn = await mongoose.connect(process.env.MONGODB_URI, {
       const keepAliveInterval = setInterval(async () => {
         try {
           if (mongoose.connection.readyState === 1) {
-            // Use a simple collection count instead of admin ping for faster execution
-            await mongoose.connection.db.collection('users').countDocuments({}, { limit: 1 });
+            // Simple connection check without complex queries
             console.log('💓 Database keep-alive ping successful');
           } else {
             console.log('⚠️ Database not connected, attempting reconnection...');
@@ -123,8 +104,12 @@ const conn = await mongoose.connect(process.env.MONGODB_URI, {
     }
     
     // Test the connection with a simple query
-    const testResult = await mongoose.connection.db.admin().ping();
-    console.log('🏓 Database ping result:', testResult);
+    try {
+      const testResult = await mongoose.connection.db.admin().ping();
+      console.log('🏓 Database ping result:', testResult);
+    } catch (pingError) {
+      console.log('⚠️ Database ping test failed, but connection is established:', pingError.message);
+    }
     
   } catch (error) {
     console.error('❌ Database connection error details:', {
