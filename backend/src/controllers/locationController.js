@@ -132,7 +132,20 @@ const getLocationById = async (req, res) => {
 
 const createLocation = async (req, res) => {
   try {
-    let { name, description, department, coordinates, category, imageUrls, audioUrls, videoUrl, view360Url } = req.body;
+    let { name, description, department, coordinates, category, imageUrls, audioUrls, videoUrl, view360Url, imageDescriptions, audioDescriptions, videoDescription, view360Description } = req.body;
+    
+    console.log('📥 Received location data:', {
+      name,
+      description: description?.substring(0, 50) + '...',
+      imageUrls: imageUrls?.length || 0,
+      audioUrls: audioUrls?.length || 0,
+      videoUrl: !!videoUrl,
+      view360Url: !!view360Url,
+      imageDescriptions: imageDescriptions?.length || 0,
+      audioDescriptions: audioDescriptions?.length || 0,
+      videoDescription: videoDescription?.substring(0, 50) + '...' || 'none',
+      view360Description: view360Description?.substring(0, 50) + '...' || 'none'
+    });
     if (typeof coordinates === 'string') {
       try { coordinates = JSON.parse(coordinates); } catch { return res.status(400).json(formatErrorResponse('Invalid coordinates format', 400)); }
     }
@@ -145,6 +158,10 @@ const createLocation = async (req, res) => {
     if (audioUrls && Array.isArray(audioUrls)) location.audio = audioUrls;
     if (videoUrl) location.video = videoUrl;
     if (view360Url) location.view360 = view360Url;
+    if (imageDescriptions && Array.isArray(imageDescriptions)) location.imageDescriptions = imageDescriptions;
+    if (audioDescriptions && Array.isArray(audioDescriptions)) location.audioDescriptions = audioDescriptions;
+    if (videoDescription) location.videoDescription = videoDescription;
+    if (view360Description) location.view360Description = view360Description;
     await location.save();
     await location.populate('createdBy', 'name email');
     
@@ -162,7 +179,21 @@ const createLocation = async (req, res) => {
 const updateLocation = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, description, department, coordinates, isActive, category, imageUrls, audioUrls, videoUrl, view360Url } = req.body;
+    const { name, description, department, coordinates, isActive, category, imageUrls, audioUrls, videoUrl, view360Url, imageDescriptions, audioDescriptions, videoDescription, view360Description } = req.body;
+    
+    console.log('📥 Received update data:', {
+      id,
+      name,
+      description: description?.substring(0, 50) + '...',
+      imageUrls: imageUrls?.length || 0,
+      audioUrls: audioUrls?.length || 0,
+      videoUrl: !!videoUrl,
+      view360Url: !!view360Url,
+      imageDescriptions: imageDescriptions?.length || 0,
+      audioDescriptions: audioDescriptions?.length || 0,
+      videoDescription: videoDescription?.substring(0, 50) + '...' || 'none',
+      view360Description: view360Description?.substring(0, 50) + '...' || 'none'
+    });
     const location = await Location.findById(id);
     if (!location) return res.status(404).json(formatErrorResponse('Location not found', 404));
     if (req.user.role === 'departmentAdmin') {
@@ -185,6 +216,10 @@ const updateLocation = async (req, res) => {
     if (audioUrls && Array.isArray(audioUrls)) updateData.audio = audioUrls;
     if (videoUrl !== undefined) updateData.video = videoUrl;
     if (view360Url !== undefined) updateData.view360 = view360Url;
+    if (imageDescriptions !== undefined) updateData.imageDescriptions = imageDescriptions;
+    if (audioDescriptions !== undefined) updateData.audioDescriptions = audioDescriptions;
+    if (videoDescription !== undefined) updateData.videoDescription = videoDescription;
+    if (view360Description !== undefined) updateData.view360Description = view360Description;
     const updatedLocation = await Location.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).populate('createdBy', 'name email');
     
     // Clear cache when location is updated
@@ -300,7 +335,20 @@ const getLocationStats = async (req, res) => {
 
     const stats = await Location.aggregate([{ $match: { isActive: true } }, { $group: { _id: '$department', count: { $sum: 1 } } }, { $sort: { count: -1 } }]);
     const totalLocations = await Location.countDocuments({ isActive: true });
-    res.json(formatSuccessResponse({ totalLocations, departmentDistribution: stats }, 'Location statistics retrieved successfully'));
+    
+    // Calculate new locations this week
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    const newLocationsThisWeek = await Location.countDocuments({ 
+      isActive: true, 
+      createdAt: { $gte: oneWeekAgo } 
+    });
+    
+    res.json(formatSuccessResponse({ 
+      totalLocations, 
+      newLocationsThisWeek,
+      departmentDistribution: stats 
+    }, 'Location statistics retrieved successfully'));
   } catch (error) {
     console.error('Get location stats error:', error);
     res.status(500).json(formatErrorResponse('Server error retrieving location statistics', 500));

@@ -17,6 +17,7 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import ScrollToTopButton from './components/Layout/ScrollToTopButton.jsx';
+import DatabaseKeepAlive from './components/DatabaseKeepAlive';
 import './App.css';
 
 function LayoutWithOptionalChrome({ children }) {
@@ -40,6 +41,7 @@ function LayoutWithOptionalChrome({ children }) {
 function App() {
   return (
     <AuthProvider>
+      <DatabaseKeepAlive />
       <Router>
         <LayoutWithOptionalChrome>
           <Routes>

@@ -110,10 +110,21 @@ const ManageLocations = () => {
         imageUrls: formData.imageUrls || [],
         audioUrls: formData.audioUrls || [],
         videoUrl: formData.videoUrl || null,
-        view360Url: formData.view360Url || null
+        view360Url: formData.view360Url || null,
+        // Include media descriptions
+        imageDescriptions: formData.imageDescriptions || [],
+        audioDescriptions: formData.audioDescriptions || [],
+        videoDescription: formData.videoDescription || '',
+        view360Description: formData.view360Description || ''
       };
 
-      console.log('Sending location data to backend:', locationData);
+      console.log('📤 Sending location data to backend:', locationData);
+      console.log('📝 Descriptions being sent:', {
+        imageDescriptions: locationData.imageDescriptions,
+        audioDescriptions: locationData.audioDescriptions,
+        videoDescription: locationData.videoDescription,
+        view360Description: locationData.view360Description
+      });
 
       let location;
       if (editingLocation) {
@@ -329,7 +340,7 @@ const ManageLocations = () => {
                 </button>
                 <button
                   onClick={() => handleDeleteLocation(location._id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-2 text-red-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors"
                   title="Delete Location"
                 >
                   <Trash2 size={16} />

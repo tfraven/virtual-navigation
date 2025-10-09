@@ -30,7 +30,7 @@ const ManageUsers = () => {
   const [error, setError] = useState(null);
   const [tableScrollPosition, setTableScrollPosition] = useState(0);
   const [tableContainer, setTableContainer] = useState(null);
-console.log("zee");
+  const [togglingUserId, setTogglingUserId] = useState(null);
 
 const fetchUsers = async () => {
   try {
@@ -38,9 +38,8 @@ const fetchUsers = async () => {
     setError(null);
     const params = {
       page: 1,
-      limit: 10,
-      ...(filterRole !== 'all' && { role: filterRole }),
-      ...(searchTerm && { search: searchTerm })
+      limit: 100, // Increased limit to get all users
+      includeInactive: true // Ensure inactive users are included
     };
 
     const response = await usersAPI.getAllUsers(params);
@@ -56,8 +55,9 @@ const fetchUsers = async () => {
 
 
   useEffect(() => {
+    // Only fetch users on initial mount
     fetchUsers();
-  }, [filterRole, filterStatus, searchTerm]);
+  }, []);
 
   // Filter users based on search and filters
   const filteredUsers = users.filter(user => {
@@ -67,8 +67,8 @@ const fetchUsers = async () => {
                          user.faculty?.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesRole = filterRole === 'all' || user.role === filterRole;
-  const matchesStatus = filterStatus === 'all' || (filterStatus === 'active' ? user.isActive : !user.isActive);
-
+    const matchesStatus = filterStatus === 'all' || (filterStatus === 'active' ? user.isActive : !user.isActive);
+    
     return matchesSearch && matchesRole && matchesStatus;
   });
 
@@ -100,15 +100,39 @@ const handleDeleteUser = async (userId) => {
 // Toggle user status
 const handleToggleStatus = async (userId) => {
   try {
+    setTogglingUserId(userId);
     const user = users.find(u => u._id === userId);
-    if (user.isActive) {
-      await usersAPI.makeInactive(userId);
-    } else {
-      await usersAPI.makeActive(userId);
+    if (!user) {
+      console.error('User not found');
+      return;
     }
-    fetchUsers(); // Refresh the list
+    
+    console.log('Toggling status for user:', user.name, 'Current status:', user.isActive);
+    
+    if (user.isActive) {
+      console.log('Making user inactive...');
+      const response = await usersAPI.makeInactive(userId);
+      console.log('Make inactive response:', response);
+    } else {
+      console.log('Making user active...');
+      const response = await usersAPI.makeActive(userId);
+      console.log('Make active response:', response);
+    }
+    
+    // Update the local state immediately for better UX
+    setUsers(prevUsers => 
+      prevUsers.map(u => 
+        u._id === userId 
+          ? { ...u, isActive: !u.isActive }
+          : u
+      )
+    );
   } catch (error) {
-    console.error('Error updating status:', error);
+    console.error('Error updating user status:', error);
+    const errorMessage = error.response?.data?.message || error.message || 'Unknown error occurred';
+    alert(`Failed to update user status: ${errorMessage}`);
+  } finally {
+    setTogglingUserId(null);
   }
 };
 
@@ -339,26 +363,32 @@ const scrollTableRight = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleToggleStatus(user._id)}
-            className={`p-2 rounded-lg transition-colors ${
+            className={`p-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors ${
               user.isActive
-                ? "text-red-600 hover:bg-red-50"
-                : "text-green-600 hover:bg-green-50"
-            }`}
+                ? "text-red-600"
+                : "text-green-600"
+            } ${togglingUserId === user._id ? "opacity-50 cursor-not-allowed" : ""}`}
             title={user.isActive ? "Deactivate User" : "Activate User"}
-            disabled={user.role === "superAdmin"}
+            disabled={user.role === "superAdmin" || togglingUserId === user._id}
           >
-            {user.isActive ? <UserX size={16} /> : <UserCheck size={16} />}
+            {togglingUserId === user._id ? (
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : user.isActive ? (
+              <UserX size={16} />
+            ) : (
+              <UserCheck size={16} />
+            )}
           </button>
           <button
             onClick={() => handleEditUser(user)}
-            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+            className="p-2 text-blue-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors"
             title="Edit User"
           >
             <Edit3 size={16} />
           </button>
           <button
             onClick={() => handleDeleteUser(user._id)}
-            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 text-red-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors"
             title="Delete User"
             disabled={user.role === "superAdmin"}
           >

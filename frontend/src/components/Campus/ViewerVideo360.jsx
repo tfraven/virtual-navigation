@@ -257,49 +257,19 @@ const ViewerVideo360 = ({ videoUrl, height = 480 }) => {
           {/* Play/Pause Button */}
           <button
             onClick={handlePlayPause}
-            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
-            style={{
-              background: '#15803d',
-              color: 'white',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#166534';
-              e.target.style.transform = 'scale(1.1)';
-              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = '#15803d';
-              e.target.style.transform = 'scale(1)';
-              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            }}
+            className="video-360-button flex-shrink-0"
             title={isPlaying ? 'Pause' : 'Play'}
           >
-            {isPlaying ? <Pause size={20} style={{ color: 'white', stroke: 'white' }} /> : <Play size={20} style={{ color: 'white', stroke: 'white' }} />}
+            {isPlaying ? <Pause size={20} /> : <Play size={20} />}
           </button>
 
           {/* Mute Button */}
           <button
             onClick={handleMuteToggle}
-            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
-            style={{
-              background: '#15803d',
-              color: 'white',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#166534';
-              e.target.style.transform = 'scale(1.1)';
-              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = '#15803d';
-              e.target.style.transform = 'scale(1)';
-              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            }}
+            className="video-360-button flex-shrink-0"
             title={isMuted ? 'Unmute' : 'Mute'}
           >
-            {isMuted ? <VolumeX size={20} style={{ color: 'white', stroke: 'white' }} /> : <Volume2 size={20} style={{ color: 'white', stroke: 'white' }} />}
+            {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
           </button>
 
           <div className="w-px h-4 sm:h-6 md:h-8 bg-gray-300 flex-shrink-0"></div>
@@ -307,25 +277,10 @@ const ViewerVideo360 = ({ videoUrl, height = 480 }) => {
           {/* Zoom Controls */}
           <button
             onClick={handleZoomOut}
-            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
-            style={{
-              background: '#15803d',
-              color: 'white',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#166534';
-              e.target.style.transform = 'scale(1.1)';
-              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = '#15803d';
-              e.target.style.transform = 'scale(1)';
-              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            }}
+            className="video-360-button flex-shrink-0"
             title="Zoom Out"
           >
-            <ZoomOut size={20} style={{ color: 'white', stroke: 'white' }} />
+            <ZoomOut size={20} />
           </button>
           
           <div className="flex items-center gap-1 sm:gap-2 bg-gray-100 rounded-full px-2 sm:px-3 md:px-4 py-1 sm:py-2 flex-shrink-0">
@@ -334,25 +289,10 @@ const ViewerVideo360 = ({ videoUrl, height = 480 }) => {
           
           <button
             onClick={handleZoomIn}
-            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
-            style={{
-              background: '#15803d',
-              color: 'white',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#166534';
-              e.target.style.transform = 'scale(1.1)';
-              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = '#15803d';
-              e.target.style.transform = 'scale(1)';
-              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            }}
+            className="video-360-button flex-shrink-0"
             title="Zoom In"
           >
-            <ZoomIn size={20} style={{ color: 'white', stroke: 'white' }} />
+            <ZoomIn size={20} />
           </button>
 
           <div className="w-px h-4 sm:h-6 md:h-8 bg-gray-300 flex-shrink-0"></div>
@@ -360,49 +300,19 @@ const ViewerVideo360 = ({ videoUrl, height = 480 }) => {
           {/* Reset Button */}
           <button
             onClick={handleReset}
-            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
-            style={{
-              background: '#15803d',
-              color: 'white',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#166534';
-              e.target.style.transform = 'scale(1.1)';
-              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = '#15803d';
-              e.target.style.transform = 'scale(1)';
-              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            }}
+            className="video-360-button flex-shrink-0"
             title="Reset View"
           >
-            <RotateCcw size={20} style={{ color: 'white', stroke: 'white' }} />
+            <RotateCcw size={20} />
           </button>
           
           {/* Fullscreen Button */}
           <button
             onClick={handleFullscreen}
-            className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-200 hover:scale-110 flex-shrink-0"
-            style={{
-              background: '#15803d',
-              color: 'white',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#166534';
-              e.target.style.transform = 'scale(1.1)';
-              e.target.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = '#15803d';
-              e.target.style.transform = 'scale(1)';
-              e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            }}
+            className="video-360-button flex-shrink-0"
             title="Fullscreen"
           >
-            <Maximize size={20} style={{ color: 'white', stroke: 'white' }} />
+            <Maximize size={20} />
           </button>
         </div>
       </div>

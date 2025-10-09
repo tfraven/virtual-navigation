@@ -45,6 +45,10 @@ const locationSchema = new mongoose.Schema({
       message: 'Invalid image file format'
     }
   }],
+  imageDescriptions: [{
+    type: String,
+    maxlength: [500, 'Image description cannot exceed 500 characters']
+  }],
   audio: [{
     type: String,
     validate: {
@@ -53,6 +57,10 @@ const locationSchema = new mongoose.Schema({
       },
       message: 'Invalid audio file format'
     }
+  }],
+  audioDescriptions: [{
+    type: String,
+    maxlength: [500, 'Audio description cannot exceed 500 characters']
   }],
   video: {
     type: String,
@@ -63,6 +71,10 @@ const locationSchema = new mongoose.Schema({
       message: 'Invalid video file format'
     }
   },
+  videoDescription: {
+    type: String,
+    maxlength: [500, 'Video description cannot exceed 500 characters']
+  },
   view360: {
     type: String,
     validate: {
@@ -71,6 +83,10 @@ const locationSchema = new mongoose.Schema({
       },
       message: 'Invalid 360 view file format'
     }
+  },
+  view360Description: {
+    type: String,
+    maxlength: [500, '360 view description cannot exceed 500 characters']
   },
   isActive: {
     type: Boolean,

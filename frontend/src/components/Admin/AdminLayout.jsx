@@ -163,7 +163,7 @@ const AdminLayout = ({ children, overlayActive = false }) => {
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-100 hover:text-red-700 transition-all duration-200 w-full text-left"
+                  className="admin-nav-item flex items-center gap-3 px-4 py-3 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-all duration-200 w-full text-left"
                 >
                   <LogOut size={20} />
                   <span className="flex-1">Logout</span>

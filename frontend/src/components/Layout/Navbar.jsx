@@ -61,7 +61,7 @@ const Navbar = () => {
                   to="/"
                   className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
+               hover:!text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   Home
@@ -70,7 +70,7 @@ const Navbar = () => {
                   to="/campus-map"
                   className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
+               hover:!text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   Campus Map
@@ -79,7 +79,7 @@ const Navbar = () => {
                   to="/about"
                   className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
+               hover:!text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   About
@@ -88,7 +88,7 @@ const Navbar = () => {
                   to="/contact"
                   className="relative px-3 py-1 text-lg text-green-600 font-medium 
                transition-all duration-300 ease-in-out
-               hover:text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
+               hover:!text-white hover:bg-green-600 hover:scale-105 hover:shadow-md
                rounded-lg"
                 >
                   Contact
@@ -100,7 +100,7 @@ const Navbar = () => {
                     <button
                       onClick={() => setShowUserMenu(!showUserMenu)}
                       className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-300
-                           ${showUserMenu ? 'bg-green-600 text-white' : 'text-green-700 border border-green-600 hover:bg-green-600 hover:text-white'}`}
+                           ${showUserMenu ? 'bg-green-600 !text-white' : 'text-green-700 border border-green-600 hover:bg-green-600 hover:!text-white'}`}
                     >
                       <User size={20} />
                       <span className="font-medium">{(user.role === 'superAdmin' || user.role === 'departmentAdmin') ? 'Profile' : (user?.name || 'Account')}</span>
@@ -155,8 +155,8 @@ const Navbar = () => {
                       to="/login"
                       className="w-32 px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                            shadow-sm transition-all duration-300 ease-in-out flex items-center justify-center
-                           hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                           active:bg-green-700 active:text-white"
+                           hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                           active:bg-green-700 active:!text-white"
                     >
                       Login
                     </Link>
@@ -190,8 +190,8 @@ const Navbar = () => {
                     to="/"
                     className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                          shadow-sm transition-all duration-300 ease-in-out
-                         hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                         active:bg-green-700 active:text-white"
+                         hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                         active:bg-green-700 active:!text-white"
                     onClick={() => setIsOpen(false)}
                   >
                     Home
@@ -200,8 +200,8 @@ const Navbar = () => {
                     to="/campus-map"
                     className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                          shadow-sm transition-all duration-300 ease-in-out
-                         hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                         active:bg-green-700 active:text-white"
+                         hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                         active:bg-green-700 active:!text-white"
                     onClick={() => setIsOpen(false)}
                   >
                     Campus Map
@@ -210,8 +210,8 @@ const Navbar = () => {
                     to="/about"
                     className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                          shadow-sm transition-all duration-300 ease-in-out
-                         hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                         active:bg-green-700 active:text-white"
+                         hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                         active:bg-green-700 active:!text-white"
                     onClick={() => setIsOpen(false)}
                   >
                     About
@@ -220,8 +220,8 @@ const Navbar = () => {
                     to="/contact"
                     className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                          shadow-sm transition-all duration-300 ease-in-out
-                         hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                         active:bg-green-700 active:text-white"
+                         hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                         active:bg-green-700 active:!text-white"
                     onClick={() => setIsOpen(false)}
                   >
                     Contact
@@ -238,8 +238,8 @@ const Navbar = () => {
                           to="/profile"
                           className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                                shadow-sm transition-all duration-300 ease-in-out
-                               hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                               active:bg-green-700 active:text-white"
+                               hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                               active:bg-green-700 active:!text-white"
                           onClick={() => setIsOpen(false)}
                         >
                           Profile
@@ -250,8 +250,8 @@ const Navbar = () => {
                           to={getDashboardLink()}
                           className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                                shadow-sm transition-all duration-300 ease-in-out
-                               hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                               active:bg-green-700 active:text-white"
+                               hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                               active:bg-green-700 active:!text-white"
                           onClick={() => setIsOpen(false)}
                         >
                           Dashboard
@@ -264,8 +264,8 @@ const Navbar = () => {
                         }}
                         className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                              shadow-sm transition-all duration-300 ease-in-out
-                             hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                             active:bg-green-700 active:text-white text-left"
+                             hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                             active:bg-green-700 active:!text-white text-left"
                       >
                         Logout
                       </button>
@@ -276,8 +276,8 @@ const Navbar = () => {
                         to="/login"
                         className="px-5 py-2 text-lg font-semibold text-green-600 border-2 border-green-600 rounded-xl
                              shadow-sm transition-all duration-300 ease-in-out
-                             hover:bg-green-600 hover:text-white hover:scale-105 hover:shadow-lg
-                             active:bg-green-700 active:text-white text-center"
+                             hover:bg-green-600 hover:!text-white hover:scale-105 hover:shadow-lg
+                             active:bg-green-700 active:!text-white text-center"
                         onClick={() => setIsOpen(false)}
                       >
                         Login

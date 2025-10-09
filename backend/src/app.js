@@ -7,7 +7,7 @@ const rateLimit = require('express-rate-limit');
 const path = require('path');
 const mongoose = require('mongoose');
 
-const connectDB = require('./config/database');
+const { connectDB, warmupConnection } = require('./config/database');
 const config = require('./config/config');
 
 // Import routes (mirrored inside backend/src)
@@ -17,6 +17,7 @@ const locationRoutes = require('./routes/locations');
 const departmentRoutes = require('./routes/departments');
 const uploadRoutes = require('./routes/uploads');
 const contactRoutes = require('./routes/contact');
+const healthRoutes = require('./routes/health');
 
 // Create Express app
 const app = express();
@@ -35,6 +36,12 @@ const initializeDatabase = async () => {
     await connectDB();
     console.log('✅ Database connection process completed');
     dbConnectionReady = true;
+    
+    // Warm up the connection for better performance
+    if (process.env.VERCEL) {
+      console.log('🔥 Warming up database connection for Vercel...');
+      await warmupConnection();
+    }
   } catch (error) {
     console.error('❌ Database connection failed:', error);
     dbConnectionReady = false;
@@ -48,6 +55,35 @@ const initializeDatabase = async () => {
 
 // Initialize database connection
 initializeDatabase();
+
+// ULTRA-AGGRESSIVE database wakeup middleware - wakes database on EVERY request
+const wakeupDatabase = async (req, res, next) => {
+  try {
+    // Always ping the database on every request to keep it awake
+    if (mongoose.connection.readyState === 1) {
+      // Database is connected, do a quick ping to keep it active
+      await mongoose.connection.db.admin().ping();
+      console.log('💓 Database pinged on request - staying awake!');
+    } else {
+      // Database is not connected, connect immediately
+      console.log('🚀 Database sleeping - waking up immediately!');
+      await connectDB();
+      await warmupConnection();
+      console.log('✅ Database woken up successfully!');
+    }
+  } catch (error) {
+    console.error('❌ Database wakeup failed:', error.message);
+    // Try to reconnect
+    try {
+      await connectDB();
+      console.log('✅ Database reconnected after wakeup failure');
+    } catch (reconnectError) {
+      console.error('❌ Database reconnection failed:', reconnectError.message);
+    }
+  }
+  
+  next();
+};
 
 // Optimized database connection middleware with fast retry logic for serverless
 const checkDatabaseConnection = async (req, res, next) => {
@@ -400,6 +436,9 @@ app.get('/test-db', async (req, res) => {
   }
 });
 
+// Apply wakeup middleware to ALL routes - database will wake up on ANY request
+app.use(wakeupDatabase);
+
 // API routes with database connection check
 app.use('/api/auth', (req, res, next) => checkDatabaseConnection(req, res, next), authRoutes);
 app.use('/api/users', (req, res, next) => checkDatabaseConnection(req, res, next), userRoutes);
@@ -407,6 +446,7 @@ app.use('/api/locations', locationRoutes); // Some routes need DB check, handled
 app.use('/api/departments', departmentRoutes); // Some routes need DB check, handled in controller  
 app.use('/api/uploads', (req, res, next) => checkDatabaseConnection(req, res, next), uploadRoutes);
 app.use('/api/contact', (req, res, next) => checkDatabaseConnection(req, res, next), contactRoutes);
+app.use('/api', healthRoutes); // Health check routes (no DB check needed)
 
 // API 404 handler for remaining API routes
 app.use('/api/*', (req, res) => {

@@ -2225,6 +2225,92 @@ form textarea:focus {
   height: 100% !important;
 }
 
+/* Video 360 buttons - same design as audio buttons */
+.video-360-button {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: #15803d !important;
+  color: white !important;
+  border: none !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+@media (min-width: 640px) {
+  .video-360-button {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .video-360-button {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+.video-360-button:hover {
+  background: #166534 !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.video-360-button svg {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* More specific targeting for video buttons in location details */
+.location-details-page .video-360-button svg {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Mobile-specific video button styles */
+@media (max-width: 768px) {
+  .location-details-page .video-360-button,
+  .video-360-button {
+    background: #15803d !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  
+  .location-details-page .video-360-button svg,
+  .video-360-button svg {
+    color: white !important;
+    stroke: white !important;
+    fill: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
 /* Ensure audio button icons are visible */
 .audio-player .audio-button svg,
 .audio-player button svg,
@@ -2758,6 +2844,7 @@ h4 {
 
 p {
   line-height: 1.7;
+  margin-bottom: 10px;
 }
 
 .section-title {
@@ -3175,11 +3262,11 @@ img.rounded-2xl:hover {
   }
 
   .hero-title {
-    font-size: 2.5rem;
+    font-size: 1.75rem;
   }
 
   .hero-subtitle {
-    font-size: 1.25rem;
+    font-size: 1rem;
   }
 
   .card {
@@ -3197,12 +3284,12 @@ img.rounded-2xl:hover {
   }
 
   .hero-title {
-    font-size: 2rem;
+    font-size: 1.5rem;
     line-height: 1.1;
   }
 
   .hero-subtitle {
-    font-size: 1.125rem;
+    font-size: 0.875rem;
   }
 
   .card {
@@ -3231,11 +3318,11 @@ img.rounded-2xl:hover {
 
 @media (max-width: 640px) {
   .hero-title {
-    font-size: 1.75rem;
+    font-size: 1.25rem;
   }
 
   .hero-subtitle {
-    font-size: 1rem;
+    font-size: 0.75rem;
   }
 
   .card {
@@ -3499,6 +3586,236 @@ p {
 /* === Form Styles === */
 .contact-form-container {
   animation: fadeInLeft 1s ease-out both;
+}
+
+/* Contact form specific styling - add space between icons and text */
+.contact-form .form-label .inline {
+  margin-right: 0.5rem;
+}
+
+/* Login form specific styling - add space between icons and text */
+.login-page .form-label .inline {
+  margin-right: 0.5rem;
+}
+
+/* Admin dashboard button overrides */
+.admin-nav-item.bg-green-600 {
+  background-color: #15803d !important;
+  color: white !important;
+}
+
+.admin-nav-item.bg-green-600:hover {
+  background-color: #166534 !important;
+  color: white !important;
+  transform: none !important;
+}
+
+/* System backup button override - force white background */
+button.bg-white {
+  background-color: white !important;
+  color: #1f2937 !important;
+}
+
+button.bg-white:hover {
+  background-color: #f9fafb !important;
+  color: #1f2937 !important;
+}
+
+/* Delete button override - force white background */
+button.bg-white.text-red-600 {
+  background-color: white !important;
+  color: #dc2626 !important;
+}
+
+button.bg-white.text-red-600:hover {
+  background-color: #f9fafb !important;
+  color: #dc2626 !important;
+}
+
+/* Edit button override - force white background */
+button.bg-white.text-blue-600 {
+  background-color: white !important;
+  color: #2563eb !important;
+}
+
+button.bg-white.text-blue-600:hover {
+  background-color: #f9fafb !important;
+  color: #2563eb !important;
+}
+
+/* Toggle status button override - force white background */
+button.bg-white.text-green-600,
+button.bg-white.text-red-600 {
+  background-color: white !important;
+}
+
+button.bg-white.text-green-600:hover,
+button.bg-white.text-red-600:hover {
+  background-color: #f9fafb !important;
+}
+
+/* Cancel button override - force white text */
+.btn-outline.text-white,
+button.text-white {
+  color: white !important;
+}
+
+.btn-outline.text-white:hover,
+button.text-white:hover {
+  color: white !important;
+}
+
+/* Contact page responsive improvements */
+@media (max-width: 640px) {
+  .contact-page .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .contact-page .grid {
+    gap: 1rem;
+  }
+  
+  .contact-page .card {
+    padding: 1rem;
+  }
+  
+  .contact-page .form-input,
+  .contact-page .form-textarea {
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+}
+
+/* User modal desktop improvements */
+@media (min-width: 1024px) {
+  .user-modal .p-6 {
+    padding: 1.5rem;
+  }
+  
+  .user-modal .gap-6 {
+    gap: 1.5rem;
+  }
+}
+
+/* Ensure location dropdown has white background */
+.location-dropdown button,
+.location-dropdown .absolute {
+  background-color: white !important;
+}
+
+.location-dropdown button.bg-green-50 {
+  background-color: #f0fdf4 !important;
+}
+
+/* 360 Video and Audio viewer controls - ensure icons visible on all devices */
+.location-details-page button[style*="background"] svg,
+.location-details-page button svg[style*="color: white"],
+.location-details-page button svg[style*="stroke: white"] {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Ensure video and audio buttons have proper styling on mobile */
+@media (max-width: 768px) {
+  .location-details-page button[style*="background"] {
+    background: #15803d !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  
+  .location-details-page button[style*="background"] svg {
+    color: white !important;
+    stroke: white !important;
+    fill: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+/* User modal responsive improvements */
+@media (max-width: 768px) {
+  .user-modal .max-w-4xl {
+    max-width: 100%;
+  }
+  
+  .user-modal .grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .user-modal .form-input,
+  .user-modal .form-select {
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+}
+
+@media (max-width: 640px) {
+  .user-modal .p-6 {
+    padding: 1rem;
+  }
+  
+  .user-modal .p-5 {
+    padding: 0.75rem;
+  }
+}
+
+/* Contact page map specific styling */
+.contact-page .map-container .card {
+  background: white !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 0 !important;
+}
+
+.contact-page .map-container iframe {
+  transition: none !important;
+  transform: none !important;
+  border-radius: 0 !important;
+}
+
+.contact-page .map-container:hover iframe {
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Disable all hover effects on contact page map */
+.contact-page .map-container,
+.contact-page .map-container *,
+.contact-page .map-container:hover,
+.contact-page .map-container:hover * {
+  transition: none !important;
+  transform: none !important;
+  scale: none !important;
+}
+
+/* Ensure map height matches form height exactly */
+.contact-page .map-container {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.contact-page .map-container .card {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.contact-page .map-container .card > div:last-child {
+  flex: 0.8 !important;
+  border-radius: 0 !important;
 }
 
 .form-card {
@@ -3898,6 +4215,24 @@ p {
     color: white !important;
   }
   
+  /* 360 Video and Audio viewer controls - make icons visible on mobile */
+  .location-details-page button[style*="background: rgb(21, 128, 61)"] svg,
+  .location-details-page button[style*="background:#15803d"] svg,
+  .location-details-page button svg[style*="color: white"],
+  .location-details-page button svg[style*="stroke: white"],
+  .audio-player button svg,
+  .audio-player .audio-button svg {
+    color: white !important;
+    stroke: white !important;
+    fill: none !important;
+    stroke-width: 2 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 20px !important;
+    height: 20px !important;
+  }
+  
   .btn-primary {
     background: linear-gradient(135deg, #15803d, #22c55e) !important;
     color: white !important;
@@ -4203,11 +4538,11 @@ p {
   }
 
   .hero-title {
-    font-size: 2.5rem;
+    font-size: 1.75rem;
   }
 
   .hero-subtitle {
-    font-size: 1.25rem;
+    font-size: 1rem;
   }
 
   .card {
@@ -4229,12 +4564,12 @@ p {
   }
 
   .hero-title {
-    font-size: 2rem;
+    font-size: 1.5rem;
     line-height: 1.1;
   }
 
   .hero-subtitle {
-    font-size: 1.125rem;
+    font-size: 0.875rem;
   }
 
   .card {
@@ -4262,11 +4597,11 @@ p {
 
 @media (max-width: 640px) {
   .hero-title {
-    font-size: 1.75rem;
+    font-size: 1.25rem;
   }
 
   .hero-subtitle {
-    font-size: 1rem;
+    font-size: 0.75rem;
   }
 
   .card {
@@ -4629,4 +4964,71 @@ a:focus {
   stroke: white !important;
   fill: none !important;
   stroke-width: 2 !important;
+}
+
+/* 360 Video and Audio viewer controls - make icons visible on all devices */
+.location-details-page button[style*="background: rgb(21, 128, 61)"] svg,
+.location-details-page button[style*="background:#15803d"] svg,
+.location-details-page button[style*="background: '#15803d'"] svg,
+.location-details-page button[style*="background: '#166534'"] svg,
+.location-details-page button svg[style*="color: white"],
+.location-details-page button svg[style*="stroke: white"],
+.audio-player button svg,
+.audio-player .audio-button svg {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* General targeting for all green buttons in location details */
+.location-details-page button svg {
+  color: white !important;
+  stroke: white !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Mobile-specific CSS for 360 Video and Audio buttons */
+@media (max-width: 768px) {
+  .location-details-page button[style*="background: rgb(21, 128, 61)"],
+  .location-details-page button[style*="background:#15803d"],
+  .location-details-page button[style*="background: '#15803d'"],
+  .location-details-page button[style*="background: '#166534'"],
+  .audio-player button,
+  .audio-player .audio-button {
+    background: #15803d !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  
+  .location-details-page button[style*="background: rgb(21, 128, 61)"] svg,
+  .location-details-page button[style*="background:#15803d"] svg,
+  .location-details-page button[style*="background: '#15803d'"] svg,
+  .location-details-page button[style*="background: '#166534'"] svg,
+  .location-details-page button svg[style*="color: white"],
+  .location-details-page button svg[style*="stroke: white"],
+  .audio-player button svg,
+  .audio-player .audio-button svg {
+    color: white !important;
+    stroke: white !important;
+    fill: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
 }

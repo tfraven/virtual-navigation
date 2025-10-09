@@ -90,7 +90,7 @@ const LocationDetails = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="location-details-page min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Header */}
       <div className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -135,20 +135,28 @@ const LocationDetails = () => {
         </div>
 
         {/* Description */}
-        <div className="mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <p className="text-gray-700 leading-relaxed text-sm sm:text-base">
-              {location.description}
-            </p>
+        {location.description && location.description.trim() && (
+          <div className="mb-8">
+            <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <span className="text-green-600">📝</span>
+                Location Description
+              </h3>
+              <p className="text-gray-700 leading-relaxed text-sm sm:text-base">
+                {location.description}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Debug Section - Remove this in production */}
         {process.env.NODE_ENV === 'development' && (
           <div className="mb-8">
             <div className="bg-yellow-50 rounded-2xl shadow-lg p-6 border border-yellow-200">
-              <h3 className="text-lg font-bold text-yellow-800 mb-4">Loaction Info</h3>
+              <h3 className="text-lg font-bold text-yellow-800 mb-4">Location Info</h3>
               <div className="space-y-2 text-sm">
+                <p><strong>Description:</strong> {location.description || 'None'}</p>
+                <p><strong>Description Length:</strong> {location.description ? location.description.length : 0}</p>
                 <p><strong>Images:</strong> {location.images ? location.images.length : 'None'}</p>
                 <p><strong>Image Descriptions:</strong> {location.imageDescriptions ? location.imageDescriptions.length : 'None'}</p>
                 <p><strong>Video:</strong> {location.video ? 'Yes' : 'No'}</p>
@@ -434,9 +442,9 @@ const LocationDetails = () => {
           <div className="relative max-w-7xl max-h-full">
             <button
               onClick={() => setFullscreenImage(null)}
-              className="absolute top-4 right-4 z-10 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full p-2 transition-all duration-200"
+              className="absolute top-4 right-4 z-10 bg-black bg-opacity-50 hover:bg-opacity-70 text-white rounded-full p-2 transition-all duration-200"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: 'white', stroke: 'white', strokeWidth: 2 }}>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>

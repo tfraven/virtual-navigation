@@ -169,7 +169,7 @@ const Home = () => {
           <div className="features-grid">
             {features.map((feature, index) => (
               <div key={index} className="feature-card">
-                <div className="icon">{feature.icon}</div>
+                <div className="icon flex items-center justify-center">{feature.icon}</div>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
               </div>

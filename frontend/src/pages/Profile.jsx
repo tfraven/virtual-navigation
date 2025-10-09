@@ -95,7 +95,7 @@ const Profile = () => {
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <button
                   onClick={handleCancel}
-                  className="btn btn-outline flex items-center justify-center gap-2 w-full sm:w-auto"
+                  className="btn btn-outline flex items-center justify-center gap-2 w-full sm:w-auto text-white"
                 >
                   <X size={16} />
                   Cancel

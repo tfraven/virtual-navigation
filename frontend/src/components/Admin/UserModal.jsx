@@ -17,6 +17,7 @@ const UserModal = ({ user, onSave, onClose }) => {
   const [allLocations, setAllLocations] = useState([]);
   const [deptOptions, setDeptOptions] = useState([]);
   const [facultyOptions, setFacultyOptions] = useState([]);
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
 
   useEffect(() => {
     // Prevent background scroll while modal is open
@@ -38,10 +39,20 @@ const UserModal = ({ user, onSave, onClose }) => {
       setFacultyOptions(facs);
     }).catch(() => setFacultyOptions([]));
 
+    // Close dropdown when clicking outside
+    const handleClickOutside = (event) => {
+      if (showLocationDropdown && !event.target.closest('.location-dropdown')) {
+        setShowLocationDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
     return () => {
       document.body.style.overflow = prevOverflow;
+      document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [showLocationDropdown]);
 
   const departments = [
     'Computer Science',
@@ -119,25 +130,26 @@ const UserModal = ({ user, onSave, onClose }) => {
   }
 
   return (
-    <div className="fixed inset-0 z-[100]">
+    <div className="fixed inset-0 z-[100] user-modal">
       {/* Backdrop */}
       <div className="fixed inset-0 bg-black/80" onClick={onClose}></div>
 
-      {/* Centered modal container */}
-      <div className="relative z-10 h-full p-4 flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
-        <div className="w-full max-w-4xl">
-          <div className="text-center mb-6">
-          <div className="mx-auto w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mb-4 shadow-lg">
-            <User className="text-white" size={24} />
-          </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            {user ? 'Edit User' : 'Add New User'}
-          </h2>
-          <p className="text-gray-600">Fill in the user details below</p>
-        </div>
+      {/* Scrollable modal container */}
+      <div className="fixed inset-0 overflow-y-auto">
+        <div className="relative z-10 min-h-full p-4 flex items-start justify-center py-8" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-4xl">
+            <div className="text-center mb-4">
+              <div className="mx-auto w-10 h-10 bg-green-600 rounded-full flex items-center justify-center mb-3 shadow-lg">
+                <User className="text-white" size={20} />
+              </div>
+              <h2 className="text-xl font-bold text-gray-800 mb-2">
+                {user ? 'Edit User' : 'Add New User'}
+              </h2>
+              <p className="text-sm text-gray-600">Fill in the user details below</p>
+            </div>
 
-        <div className="card bg-white rounded-xl shadow-xl overflow-hidden">
-          <div className="flex items-center justify-between p-6 border-b border-gray-100 rounded-t-xl bg-gray-50">
+            <div className="card bg-white rounded-xl shadow-xl">
+          <div className="flex items-center justify-between p-5 border-b border-gray-100 rounded-t-xl bg-gray-50">
             <div>
               <h3 className="text-lg font-semibold text-gray-800">
                 User Information
@@ -294,20 +306,79 @@ const UserModal = ({ user, onSave, onClose }) => {
                     <Building size={16} /> Assign Locations
                   </span>
                 </label>
-                <select
-                  name="assignedLocations"
-                  multiple
-                  value={formData.assignedLocations}
-                  onChange={e => {
-                    const options = Array.from(e.target.selectedOptions, opt => opt.value);
-                    setFormData(prev => ({ ...prev, assignedLocations: options }));
-                  }}
-                  className="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
-                >
-                  {allLocations.map(loc => (
-                    <option key={loc._id} value={loc._id}>{loc.name}</option>
-                  ))}
-                </select>
+                
+                {/* Selected Locations Display */}
+                {formData.assignedLocations.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {formData.assignedLocations.map(locId => {
+                      const location = allLocations.find(loc => loc._id === locId);
+                      return location ? (
+                        <span key={locId} className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                          {location.name}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData(prev => ({
+                                ...prev,
+                                assignedLocations: prev.assignedLocations.filter(id => id !== locId)
+                              }));
+                            }}
+                            className="text-green-600 hover:text-green-800"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                )}
+                
+                {/* Location Dropdown */}
+                <div className="relative location-dropdown">
+                  <button
+                    type="button"
+                    onClick={() => setShowLocationDropdown(!showLocationDropdown)}
+                    className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition text-left flex items-center justify-between"
+                  >
+                    <span className="text-gray-700">Select Locations</span>
+                    <span className={`transform transition-transform ${showLocationDropdown ? 'rotate-180' : ''}`}>▼</span>
+                  </button>
+                  
+                  {showLocationDropdown && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                      {allLocations.map(loc => (
+                        <button
+                          key={loc._id}
+                          type="button"
+                          onClick={() => {
+                            if (formData.assignedLocations.includes(loc._id)) {
+                              setFormData(prev => ({
+                                ...prev,
+                                assignedLocations: prev.assignedLocations.filter(id => id !== loc._id)
+                              }));
+                            } else {
+                              setFormData(prev => ({
+                                ...prev,
+                                assignedLocations: [...prev.assignedLocations, loc._id]
+                              }));
+                            }
+                          }}
+                          className={`w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-2 ${
+                            formData.assignedLocations.includes(loc._id) ? 'bg-green-50 text-green-800' : 'bg-white text-gray-700'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={formData.assignedLocations.includes(loc._id)}
+                            onChange={() => {}} // Handled by button click
+                            className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                          />
+                          <span className="text-sm">{loc.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -337,7 +408,7 @@ const UserModal = ({ user, onSave, onClose }) => {
             )}
 
             {/* Role Info */}
-            <div className="md:col-span-2 p-4 bg-green-50 rounded-lg border border-green-100">
+            <div className="md:col-span-2 p-5 bg-green-50 rounded-lg border border-green-100">
               <h3 className="font-medium text-green-800 mb-2 flex items-center gap-2">
                 <Info size={16} />
                 {formData.role === 'superAdmin' ? 'Super Admin Permissions' : 'Department Admin Permissions'}
@@ -384,11 +455,11 @@ const UserModal = ({ user, onSave, onClose }) => {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-4 pt-2">
+            <div className="flex gap-4 pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2.5 px-4 rounded-lg border border-green-600 text-green-600 hover:bg-green-50 transition-colors font-medium"
+                className="flex-1 py-2.5 px-4 rounded-lg border border-green-600 text-white hover:bg-green-50 transition-colors font-medium"
               >
                 Cancel
               </button>
@@ -411,8 +482,9 @@ const UserModal = ({ user, onSave, onClose }) => {
             </div>
           </form>
         </div>
+          </div>
+        </div>
       </div>
-    </div>
     </div>
     
   )

@@ -66,10 +66,10 @@ const About = () => {
       <section className="hero-section bg-gradient-to-r from-green-600 to-green-700 text-white py-16 md:py-24 relative overflow-hidden flex items-center justify-center">
   <div className="hero-bg-pattern absolute inset-0"></div>
   <div className="container relative z-10 flex flex-col items-center text-center">
-    <h1 className="hero-title text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+    <h1 className="hero-title font-bold mb-6">
       About Sindh Agriculture University
     </h1>
-    <p className="hero-subtitle text-xl md:text-2xl text-green-100 leading-relaxed max-w-3xl mx-auto">
+    <p className="hero-subtitle text-green-100 leading-relaxed max-w-3xl mx-auto">
       Pioneering agricultural education, research, and innovation since 1977. 
       Nurturing the next generation of agricultural scientists and engineers 
       to feed the world sustainably.
@@ -185,7 +185,7 @@ const About = () => {
 
           <div className="max-w-4xl mx-auto">
             {milestones.map((milestone, index) => (
-              <div key={index} className="timeline-item flex gap-6 md:gap-8 mb-12 md:mb-16 last:mb-0">
+              <div key={index} className="timeline-item flex gap-6 md:gap-8 mb-1 md:mb-1 last:mb-0">
                 <div className="flex flex-col items-center">
                   <div className="timeline-year w-12 h-12 md:w-16 md:h-16 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-sm md:text-base">
                     {milestone.year.slice(-2)}
@@ -194,7 +194,7 @@ const About = () => {
                     <div className="w-px h-16 md:h-20 bg-green-300 mt-4 timeline-line"></div>
                   )}
                 </div>
-                <div className="flex-1 pb-8">
+                <div className="flex-1 pb-0">
                   <div className="card milestone-card">
                     <div className="flex items-center gap-2 mb-3">
                       <Calendar className="w-4 h-4 md:w-5 md:h-5 text-green-600" />

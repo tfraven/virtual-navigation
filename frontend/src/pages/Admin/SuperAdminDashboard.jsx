@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { 
@@ -9,7 +9,9 @@ import {
   TrendingUp, 
   AlertTriangle,
   CheckCircle,
-  Clock
+  Clock,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import AdminLayout from '../../components/Admin/AdminLayout';
 import { usersAPI, locationsAPI, departmentsAPI } from '../../services/api.js';
@@ -20,6 +22,8 @@ const SuperAdminDashboard = () => {
   const [departmentStats, setDepartmentStats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [tableScrollPosition, setTableScrollPosition] = useState(0);
+  const [tableContainer, setTableContainer] = useState(null);
 
   // Fetch real data from APIs
   useEffect(() => {
@@ -94,6 +98,25 @@ const SuperAdminDashboard = () => {
       <Clock className="w-4 h-4 text-yellow-500" />;
   };
 
+  const scrollTableLeft = () => {
+    if (tableContainer) {
+      const scrollAmount = 300;
+      const newPosition = Math.max(0, tableScrollPosition - scrollAmount);
+      tableContainer.scrollLeft = newPosition;
+      setTableScrollPosition(newPosition);
+    }
+  };
+
+  const scrollTableRight = () => {
+    if (tableContainer) {
+      const scrollAmount = 300;
+      const maxScroll = tableContainer.scrollWidth - tableContainer.clientWidth;
+      const newPosition = Math.min(maxScroll, tableScrollPosition + scrollAmount);
+      tableContainer.scrollLeft = newPosition;
+      setTableScrollPosition(newPosition);
+    }
+  };
+
   if (loading) {
     return (
       <AdminLayout>
@@ -163,7 +186,7 @@ const SuperAdminDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Department Overview */}
           <div className="lg:col-span-2">
-            <div className="card overflow-x-auto">
+            <div className="card">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <h2 className="text-xl font-semibold text-gray-800">Department Management</h2>
                 <Link
@@ -174,6 +197,11 @@ const SuperAdminDashboard = () => {
                 </Link>
               </div>
               
+              <div 
+                className="overflow-x-auto"
+                ref={setTableContainer}
+                onScroll={(e) => setTableScrollPosition(e.target.scrollLeft)}
+              >
               <table className="data-table min-w-full">
                 <thead>
                   <tr>
@@ -219,6 +247,27 @@ const SuperAdminDashboard = () => {
                   ))}
                 </tbody>
               </table>
+              </div>
+              
+              {/* Mobile scroll buttons - only show on small screens */}
+              <div className="md:hidden flex justify-center gap-4 p-4 border-t border-gray-200 bg-gray-50">
+                <button
+                  onClick={scrollTableLeft}
+                  disabled={tableScrollPosition <= 0}
+                  className="btn btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft size={20} />
+                  <span>Scroll Left</span>
+                </button>
+                <button
+                  onClick={scrollTableRight}
+                  disabled={tableContainer && tableScrollPosition >= (tableContainer.scrollWidth - tableContainer.clientWidth)}
+                  className="btn btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span>Scroll Right</span>
+                  <ChevronRight size={20} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -257,7 +306,7 @@ const SuperAdminDashboard = () => {
                   </div>
                 </Link>
 
-                <button className="block w-full p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors hover:shadow-md text-left">
+                <button className="block w-full p-4 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors hover:shadow-md text-left">
                   <div className="flex items-center gap-4">
                     <div className="p-2 bg-purple-100 rounded-lg flex-shrink-0">
                       <Database className="text-purple-600" size={20} />

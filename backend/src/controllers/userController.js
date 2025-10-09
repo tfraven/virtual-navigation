@@ -3,9 +3,15 @@ const { formatSuccessResponse, formatErrorResponse, getPaginationOptions } = req
 
 const getAllUsers = async (req, res) => {
   try {
-    const { page = 1, limit = 10, role, department, search } = req.query;
+    const { page = 1, limit = 10, role, department, search, includeInactive } = req.query;
     const { skip, limit: limitNumber } = getPaginationOptions(page, limit);
-    const filter = { isActive: true };
+    const filter = {};
+    
+    // Only filter by isActive if includeInactive is not true
+    if (includeInactive !== 'true') {
+      filter.isActive = true;
+    }
+    
     if (role) filter.role = role;
     if (department) filter.department = new RegExp(department, 'i');
     if (search) filter.$or = [{ name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }];
@@ -122,7 +128,20 @@ const getUserStats = async (req, res) => {
       { $group: { _id: '$role', count: { $sum: 1 } } }
     ]);
     const totalUsers = await User.countDocuments({ isActive: true });
-    res.json(formatSuccessResponse({ totalUsers, roleDistribution: stats }, 'User statistics retrieved successfully'));
+    
+    // Calculate new users this week
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    const newUsersThisWeek = await User.countDocuments({ 
+      isActive: true, 
+      createdAt: { $gte: oneWeekAgo } 
+    });
+    
+    res.json(formatSuccessResponse({ 
+      totalUsers, 
+      newUsersThisWeek,
+      roleDistribution: stats 
+    }, 'User statistics retrieved successfully'));
   } catch (error) {
     console.error('Get user stats error:', error);
     res.status(500).json(formatErrorResponse('Server error retrieving user statistics', 500));

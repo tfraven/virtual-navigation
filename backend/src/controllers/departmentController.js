@@ -134,15 +134,31 @@ const getDepartmentStats = async (req, res) => {
       });
     }
 
-    const departments = await Department.find({ isActive: true });
-    const stats = await Promise.all(
+    const departments = await Department.find({ isActive: true }).populate('head', 'name email');
+    const activeDepartments = departments.filter(dept => dept.isActive).length;
+    
+    const departmentsWithStats = await Promise.all(
       departments.map(async (dept) => {
         const locationCount = await Location.countDocuments({ department: dept.name, isActive: true });
         const userCount = await User.countDocuments({ department: dept.name, isActive: true });
-        return { department: dept.name, locationCount, userCount, head: dept.head };
+        return { 
+          _id: dept._id,
+          name: dept.name,
+          description: dept.description,
+          locationCount, 
+          userCount,
+          isActive: dept.isActive,
+          updatedAt: dept.updatedAt,
+          head: dept.head 
+        };
       })
     );
-    res.json(formatSuccessResponse({ totalDepartments: departments.length, departmentStats: stats }, 'Department statistics retrieved successfully'));
+    
+    res.json(formatSuccessResponse({ 
+      totalDepartments: departments.length, 
+      activeDepartments,
+      departments: departmentsWithStats 
+    }, 'Department statistics retrieved successfully'));
   } catch (error) {
     console.error('Get department stats error:', error);
     res.status(500).json(formatErrorResponse('Server error retrieving department statistics', 500));

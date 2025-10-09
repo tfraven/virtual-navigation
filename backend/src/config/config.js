@@ -8,7 +8,7 @@ module.exports = {
   uploadPath: process.env.UPLOAD_PATH || './uploads',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
   rateLimitWindowMs: parseInt(process.env.rateLimitWindowMs) || 900000, // 15 minutes
-  rateLimitMaxRequests: parseInt(process.env.rateLimitMaxRequests) || 100
+  rateLimitMaxRequests: parseInt(process.env.rateLimitMaxRequests) || 500
 };
 
 

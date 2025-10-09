@@ -94,10 +94,10 @@ const Contact = () => {
 <section className="hero-section bg-gradient-to-r from-green-600 to-green-700 text-white py-16 md:py-24 relative overflow-hidden flex items-center justify-center">
   <div className="hero-bg-pattern absolute inset-0"></div>
   <div className="container relative z-10 flex flex-col items-center text-center">
-    <h1 className="hero-title text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+    <h1 className="hero-title font-bold mb-6">
       Contact Us
     </h1>
-    <p className="hero-subtitle text-xl md:text-2xl text-green-100 leading-relaxed max-w-3xl mx-auto">
+    <p className="hero-subtitle text-green-100 leading-relaxed max-w-3xl mx-auto">
       Get in touch with Sindh Agriculture University. We're here to help 
       with your questions about admissions, programs, and campus life.
     </p>
@@ -117,7 +117,7 @@ const Contact = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
             {contactInfo.map((info, index) => (
               <div key={index} className="card contact-info-card text-center group">
                 <div className="contact-icon text-green-600 flex justify-center mb-4">
@@ -142,7 +142,7 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* Contact Form and Departments */}
+      {/* Contact Form and Map */}
       <section className="py-16 md:py-20 bg-gray-50">
         <div className="container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
@@ -259,46 +259,17 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Department Contacts */}
-            <div className="departments-container">
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Department Contacts</h2>
-              <div className="space-y-4 md:space-y-6">
-                {departments.map((dept, index) => (
-                  <div key={index} className="card department-card">
-                    <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-3">
-                      {dept.name}
-                    </h3>
-                    <p className="text-gray-600 text-sm md:text-base mb-4">
-                      {dept.description}
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3 text-sm md:text-base text-gray-600 contact-link">
-                        <Mail className="w-4 h-4 flex-shrink-0" />
-                        <a href={`mailto:${dept.email}`} className="hover:text-green-600 transition-colors duration-300">
-                          {dept.email}
-                        </a>
-                      </div>
-                      <div className="flex items-center gap-3 text-sm md:text-base text-gray-600 contact-link">
-                        <Phone className="w-4 h-4 flex-shrink-0" />
-                        <a href={`tel:${dept.phone}`} className="hover:text-green-600 transition-colors duration-300">
-                          {dept.phone}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              
-              {/* Campus Map */}
-              <div className="card map-card mt-6 md:mt-8">
-                <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Find Us</h3>
-                <div className="rounded-lg overflow-hidden">
+            {/* Campus Map */}
+            <div className="map-container">
+              <div className="card h-full flex flex-col bg-white">
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Find Us</h2>
+                <div className="overflow-hidden flex-1">
                   <iframe
                     title="Campus Location Map"
                     src={`https://www.google.com/maps?q=25.4264016,68.5433884&z=16&output=embed`}
                     width="100%"
-                    height="300"
-                    style={{ border: 0 }}
+                    height="100%"
+                    style={{ border: 0, pointerEvents: 'auto' }}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                     allowFullScreen
@@ -310,8 +281,49 @@ const Contact = () => {
         </div>
       </section>
 
+      {/* Department Contacts */}
+      <section className="py-16 md:py-20 bg-white">
+        <div className="container">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="section-title text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 mb-4">
+              Department Contacts
+            </h2>
+            <p className="text-xl text-gray-600">
+              Reach out to specific departments for specialized assistance
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
+            {departments.map((dept, index) => (
+              <div key={index} className="card department-card">
+                <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-3">
+                  {dept.name}
+                </h3>
+                <p className="text-gray-600 text-sm md:text-base mb-4">
+                  {dept.description}
+                </p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3 text-sm md:text-base text-gray-600 contact-link">
+                    <Mail className="w-4 h-4 flex-shrink-0" />
+                    <a href={`mailto:${dept.email}`} className="hover:text-green-600 transition-colors duration-300">
+                      {dept.email}
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm md:text-base text-gray-600 contact-link">
+                    <Phone className="w-4 h-4 flex-shrink-0" />
+                    <a href={`tel:${dept.phone}`} className="hover:text-green-600 transition-colors duration-300">
+                      {dept.phone}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
      {/* FAQ Section */}
-<section className="py-16 md:py-20 bg-white flex items-center justify-center">
+<section className="py-16 md:py-20 bg-gray-50 flex items-center justify-center">
   <div className="container relative z-10 flex flex-col items-center text-center">
     <div className="max-w-4xl mx-auto mb-12 md:mb-16">
       <h2 className="section-title text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 mb-4">
@@ -323,7 +335,7 @@ const Contact = () => {
     </div>
 
     <div className="max-w-4xl w-full">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
         <div className="card faq-card text-left">
           <h3 className="font-semibold text-gray-800 mb-3 text-base md:text-lg">
             How do I apply for admission?

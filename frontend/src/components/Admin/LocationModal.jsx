@@ -70,8 +70,8 @@ const LocationModal = ({ location, onSave, onClose }) => {
     if (!formData.category) newErrors.category = "Category is required";
     if (!formData.description.trim())
       newErrors.description = "Description is required";
-    else if (formData.description.trim().length < 20)
-      newErrors.description = "Description must be at least 20 characters";
+    else if (formData.description.trim().length < 120)
+      newErrors.description = "Description must be at least 120 characters";
     if (formData.latitude === '' || formData.latitude === null || formData.latitude === undefined) newErrors.latitude = "Latitude is required";
     if (formData.longitude === '' || formData.longitude === null || formData.longitude === undefined) newErrors.longitude = "Longitude is required";
     const latNum = parseFloat(formData.latitude);
@@ -189,7 +189,6 @@ const LocationModal = ({ location, onSave, onClose }) => {
           });
         }
         uploadData.imageUrls = imageUrls;
-        uploadData.imageDescriptions = fileDescriptions.images.slice(-imageUrls.length); // Get descriptions for uploaded images
 
         setUploadStatus(prev => ({ ...prev, images: 'completed' }));
       }
@@ -217,7 +216,6 @@ const LocationModal = ({ location, onSave, onClose }) => {
           });
         }
         uploadData.audioUrls = audioUrls;
-        uploadData.audioDescriptions = fileDescriptions.audio.slice(-audioUrls.length); // Get descriptions for uploaded audio
 
         setUploadStatus(prev => ({ ...prev, audio: 'completed' }));
       }
@@ -229,7 +227,6 @@ const LocationModal = ({ location, onSave, onClose }) => {
         setPerFileUploads(prev => ({ ...prev, video: { name: formData.video.name, status: 'uploading' } }));
         const videoUrl = await uploadVideo(formData.video, (msg) => setUploadProgress(`Video: ${msg}`));
         uploadData.videoUrl = videoUrl;
-        uploadData.videoDescription = fileDescriptions.video; // Include video description
 
         setUploadStatus(prev => ({ ...prev, video: 'completed' }));
         setPerFileUploads(prev => ({ ...prev, video: { name: prev.video?.name || 'video', status: 'completed' } }));
@@ -242,11 +239,23 @@ const LocationModal = ({ location, onSave, onClose }) => {
         setPerFileUploads(prev => ({ ...prev, view360: { name: formData.view360.name, status: 'uploading' } }));
         const view360Url = await upload360Image(formData.view360, (msg) => setUploadProgress(`360°: ${msg}`));
         uploadData.view360Url = view360Url;
-        uploadData.view360Description = fileDescriptions.view360; // Include 360 image description
 
         setUploadStatus(prev => ({ ...prev, view360: 'completed' }));
         setPerFileUploads(prev => ({ ...prev, view360: { name: prev.view360?.name || '360 image', status: 'completed' } }));
       }
+
+      // Always include descriptions, even if no new files were uploaded
+      uploadData.imageDescriptions = fileDescriptions.images;
+      uploadData.audioDescriptions = fileDescriptions.audio;
+      uploadData.videoDescription = fileDescriptions.video;
+      uploadData.view360Description = fileDescriptions.view360;
+
+      console.log('📝 Upload data with descriptions:', {
+        imageDescriptions: uploadData.imageDescriptions,
+        audioDescriptions: uploadData.audioDescriptions,
+        videoDescription: uploadData.videoDescription,
+        view360Description: uploadData.view360Description
+      });
 
       setUploadProgress('Upload completed!');
       return uploadData;
@@ -271,6 +280,10 @@ const LocationModal = ({ location, onSave, onClose }) => {
       // Merge with existing when editing
       const payload = { 
         ...uploadData,
+        name: formData.name,
+        description: formData.description,
+        department: formData.department,
+        category: formData.category,
         coordinates: {
           latitude: parseFloat(formData.latitude),
           longitude: parseFloat(formData.longitude)
@@ -285,6 +298,12 @@ const LocationModal = ({ location, onSave, onClose }) => {
           : [...existingMedia.audio];
         payload.videoUrl = uploadData.videoUrl != null ? uploadData.videoUrl : existingMedia.video || null;
         payload.view360Url = uploadData.view360Url != null ? uploadData.view360Url : existingMedia.view360 || null;
+        
+        // Use current descriptions from form (includes both existing and new)
+        payload.imageDescriptions = fileDescriptions.images;
+        payload.audioDescriptions = fileDescriptions.audio;
+        payload.videoDescription = fileDescriptions.video;
+        payload.view360Description = fileDescriptions.view360;
       }
 
       // Then save location with URLs
@@ -327,8 +346,16 @@ const LocationModal = ({ location, onSave, onClose }) => {
         video: location.video || null,
         view360: location.view360 || null
       });
+      // Initialize existing descriptions
+      setFileDescriptions({
+        images: Array.isArray(location.imageDescriptions) ? [...location.imageDescriptions] : [],
+        audio: Array.isArray(location.audioDescriptions) ? [...location.audioDescriptions] : [],
+        video: location.videoDescription || '',
+        view360: location.view360Description || ''
+      });
     } else {
       setExistingMedia({ images: [], audio: [], video: null, view360: null });
+      setFileDescriptions({ images: [], audio: [], video: '', view360: '' });
     }
     return () => { document.body.style.overflow = prevOverflow; };
   }, []);
@@ -739,7 +766,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-1/2 px-4 py-2 border rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
+                className="w-1/2 px-4 py-2 border rounded-lg text-sm font-medium text-white hover:bg-gray-100 transition"
               >
                 Cancel
               </button>
