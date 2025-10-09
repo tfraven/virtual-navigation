@@ -56,108 +56,39 @@ const initializeDatabase = async () => {
 // Initialize database connection
 initializeDatabase();
 
-// ULTRA-AGGRESSIVE database wakeup middleware - wakes database on EVERY request
-const wakeupDatabase = async (req, res, next) => {
-  try {
-    // Always ping the database on every request to keep it awake
-    if (mongoose.connection.readyState === 1) {
-      // Database is connected, do a quick ping to keep it active
-      await mongoose.connection.db.admin().ping();
-      console.log('💓 Database pinged on request - staying awake!');
-    } else {
-      // Database is not connected, connect immediately
-      console.log('🚀 Database sleeping - waking up immediately!');
-      await connectDB();
-      await warmupConnection();
-      console.log('✅ Database woken up successfully!');
-    }
-  } catch (error) {
-    console.error('❌ Database wakeup failed:', error.message);
-    // Try to reconnect
-    try {
-      await connectDB();
-      console.log('✅ Database reconnected after wakeup failure');
-    } catch (reconnectError) {
-      console.error('❌ Database reconnection failed:', reconnectError.message);
-    }
-  }
-  
-  next();
-};
-
-// Optimized database connection middleware with fast retry logic for serverless
+// Simple and reliable database connection middleware
 const checkDatabaseConnection = async (req, res, next) => {
   // If already connected, proceed immediately
   if (mongoose.connection.readyState === 1) {
     return next();
   }
   
-  // In serverless environment, try to reconnect with fast retry logic
-  if (process.env.VERCEL && (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 2)) {
-    console.log(`🔄 Serverless: Fast reconnection attempt... State: ${mongoose.connection.readyState}`);
+  // Try to connect if not connected
+  try {
+    console.log(`🔄 Database not connected (state: ${mongoose.connection.readyState}), attempting connection...`);
+    await connectDB();
     
-    const maxAttempts = 10; // Reduced for faster failure detection
+    // Wait a bit for connection to establish
     let attempts = 0;
-    
-    try {
-      // Fast cleanup of bad connections
-      if (mongoose.connection.readyState === 2) {
-        console.log('🔌 Fast closing existing connection...');
-        mongoose.connection.close().catch(() => {}); // Non-blocking close
-        await new Promise(resolve => setTimeout(resolve, 100)); // Shorter wait
-      }
-      
-      // Fast reconnection attempt
-      await connectDB();
-      
-      // Quick connection verification
-      while (mongoose.connection.readyState !== 1 && attempts < maxAttempts) {
-        await new Promise(resolve => setTimeout(resolve, 100)); // Faster polling
-        attempts++;
-        if (attempts % 5 === 0) { // Log every 5 attempts
-          console.log(`⏳ Fast reconnection attempt ${attempts}/${maxAttempts}, State: ${mongoose.connection.readyState}`);
-        }
-      }
-      
-      if (mongoose.connection.readyState === 1) {
-        console.log('✅ Database reconnected successfully (fast path)');
-        return next();
-      } else {
-        console.log(`❌ Fast reconnection failed after ${maxAttempts} attempts. State: ${mongoose.connection.readyState}`);
-        
-        // Emergency fallback: Force fresh connection
-        try {
-          console.log('🔄 Emergency fresh connection...');
-          await mongoose.disconnect();
-          await new Promise(resolve => setTimeout(resolve, 200));
-          await connectDB();
-          
-          // Quick verification
-          let freshAttempts = 0;
-          while (mongoose.connection.readyState !== 1 && freshAttempts < 5) {
-            await new Promise(resolve => setTimeout(resolve, 100));
-            freshAttempts++;
-          }
-          
-          if (mongoose.connection.readyState === 1) {
-            console.log('✅ Emergency database connection established');
-            return next();
-          }
-        } catch (freshError) {
-          console.error('❌ Emergency connection failed:', freshError.message);
-        }
-      }
-    } catch (error) {
-      console.error('❌ Fast database reconnection failed:', error.message);
+    while (mongoose.connection.readyState !== 1 && attempts < 20) {
+      await new Promise(resolve => setTimeout(resolve, 500)); // Wait 500ms between checks
+      attempts++;
     }
+    
+    if (mongoose.connection.readyState === 1) {
+      console.log('✅ Database connected successfully');
+      return next();
+    }
+  } catch (error) {
+    console.error('❌ Database connection failed:', error.message);
   }
   
-  console.log(`❌ Database not ready. State: ${mongoose.connection.readyState}`);
+  // If still not connected, return error
+  console.log(`❌ Database not available. State: ${mongoose.connection.readyState}`);
   return res.status(503).json({
     success: false,
-    message: 'Database connection not available. Please try again later.',
-    statusCode: 503,
-    databaseState: mongoose.connection.readyState
+    message: 'Database temporarily unavailable. Please try again.',
+    statusCode: 503
   });
 };
 
@@ -435,9 +366,6 @@ app.get('/test-db', async (req, res) => {
     });
   }
 });
-
-// Apply wakeup middleware to ALL routes - database will wake up on ANY request
-app.use(wakeupDatabase);
 
 // API routes with database connection check
 app.use('/api/auth', (req, res, next) => checkDatabaseConnection(req, res, next), authRoutes);

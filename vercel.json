@@ -26,7 +26,7 @@
   "crons": [
     {
       "path": "/api/ping",
-      "schedule": "*/2 * * * *"
+      "schedule": "*/5 * * * *"
     }
   ],
   "env": {

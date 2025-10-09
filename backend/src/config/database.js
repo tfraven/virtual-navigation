@@ -1,7 +1,16 @@
 const mongoose = require('mongoose');
 
+// Cache the database connection in serverless environment
+let cachedConnection = null;
+
 const connectDB = async () => {
   try {
+    // In serverless, reuse existing connection if available
+    if (cachedConnection && mongoose.connection.readyState === 1) {
+      console.log('✅ Reusing cached database connection');
+      return cachedConnection;
+    }
+
     console.log('🔍 Database connection attempt:', {
       hasMongoUri: !!process.env.MONGODB_URI,
       nodeEnv: process.env.NODE_ENV,
@@ -11,62 +20,57 @@ const connectDB = async () => {
     
     if (!process.env.MONGODB_URI) {
       console.log('⚠️  MongoDB URI not provided - running in test mode without database');
-      console.log('📝 Available environment variables:', Object.keys(process.env).filter(key => key.includes('MONGO') || key.includes('DB')));
-      return;
+      return null;
     }
 
-    // If already connected, return
+    // If already connected, return existing connection
     if (mongoose.connection.readyState === 1) {
       console.log('✅ Already connected to database');
-      return;
+      cachedConnection = mongoose.connection;
+      return cachedConnection;
     }
     
-    console.log('🔗 Connecting to MongoDB with URI:', process.env.MONGODB_URI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
+    console.log('🔗 Connecting to MongoDB...');
     
-const conn = await mongoose.connect(process.env.MONGODB_URI, {
-  // Basic connection settings - optimized for Vercel
-  serverSelectionTimeoutMS: 5000,
-  connectTimeoutMS: 5000,
-  socketTimeoutMS: 45000,
-  
-  // Connection pooling - optimized for serverless
-  maxPoolSize: 1,
-  minPoolSize: 0,
-  maxIdleTimeMS: 30000, // Keep connections alive longer
-  
-  // Keep-alive - more aggressive
-  heartbeatFrequencyMS: 2000, // Ping every 2 seconds
-  
-  // Serverless optimizations
-  bufferCommands: true,
-  retryWrites: true,
-  w: 'majority',
-  
-  // Additional optimizations for cloud databases
-  compressors: ['zlib'],
-  zlibCompressionLevel: 6,
-  
-  // Connection management
-  retryReads: true,
-  readPreference: 'primary'
-});
+    // Professional production-ready connection options
+    const conn = await mongoose.connect(process.env.MONGODB_URI, {
+      // Timeout settings - balanced for production
+      serverSelectionTimeoutMS: 30000, // 30 seconds for initial connection
+      connectTimeoutMS: 30000, // 30 seconds to establish connection
+      socketTimeoutMS: 75000, // 75 seconds for socket operations
+      
+      // Connection pooling - optimized for serverless
+      maxPoolSize: 10, // Allow multiple connections
+      minPoolSize: 1, // Keep at least 1 connection alive
+      maxIdleTimeMS: 60000, // Close idle connections after 60 seconds
+      
+      // Keep-alive settings
+      heartbeatFrequencyMS: 10000, // Check server every 10 seconds
+      
+      // Reliability options
+      bufferCommands: false, // Fail fast if not connected
+      retryWrites: true,
+      retryReads: true,
+      w: 'majority',
+      
+      // Performance optimizations
+      compressors: ['zlib'],
+      zlibCompressionLevel: 6,
+      readPreference: 'primaryPreferred' // Fallback to secondary if primary is slow
+    });
     
     console.log(`✅ MongoDB Connected successfully!`);
     console.log(`📍 Host: ${conn.connection.host}`);
     console.log(`🗄️  Database: ${conn.connection.name}`);
     console.log(`🔌 Ready State: ${conn.connection.readyState}`);
     
-    // Set up connection event handlers with retry logic
+    // Cache the connection for serverless reuse
+    cachedConnection = conn.connection;
+    
+    // Set up connection event handlers
     mongoose.connection.on('disconnected', () => {
-      console.log('⚠️  MongoDB disconnected - attempting reconnection...');
-      // Auto-reconnect after 2 seconds
-      setTimeout(async () => {
-        try {
-          await connectDB();
-        } catch (error) {
-          console.error('❌ Auto-reconnection failed:', error.message);
-        }
-      }, 2000);
+      console.log('⚠️  MongoDB disconnected');
+      cachedConnection = null;
     });
     
     mongoose.connection.on('reconnected', () => {
@@ -74,119 +78,67 @@ const conn = await mongoose.connect(process.env.MONGODB_URI, {
     });
     
     mongoose.connection.on('error', (error) => {
-      console.error('❌ MongoDB connection error:', error);
-      // Attempt reconnection on error
-      setTimeout(async () => {
-        try {
-          if (mongoose.connection.readyState !== 1) {
-            await connectDB();
-          }
-        } catch (reconnectError) {
-          console.error('❌ Error reconnection failed:', reconnectError.message);
-        }
-      }, 3000);
+      console.error('❌ MongoDB connection error:', error.message);
+      cachedConnection = null;
     });
-
-    // Aggressive keep-alive for serverless environment
+    
+    // Simple keep-alive for Vercel (not too aggressive)
     if (process.env.VERCEL) {
-      console.log('🔄 Setting up aggressive serverless connection keep-alive...');
+      console.log('🔄 Setting up serverless connection keep-alive...');
       
-      // Ping the database every 5 seconds to keep connection alive (ULTRA aggressive for instant response)
+      // Ping every 30 seconds - balanced approach
       const keepAliveInterval = setInterval(async () => {
         try {
           if (mongoose.connection.readyState === 1) {
-            // Perform a lightweight ping to keep connection active
             await mongoose.connection.db.admin().ping();
-            console.log('💓 Database keep-alive ping successful');
-          } else {
-            console.log('⚠️ Database not connected, attempting reconnection...');
-            // Try to reconnect if connection is lost
-            try {
-              await connectDB();
-            } catch (reconnectError) {
-              console.error('❌ Reconnection failed:', reconnectError.message);
-            }
+            console.log('💓 Keep-alive ping successful');
           }
         } catch (error) {
           console.error('❌ Keep-alive ping failed:', error.message);
-          // Try to reconnect on ping failure
-          try {
-            if (mongoose.connection.readyState !== 1) {
-              await connectDB();
-            }
-          } catch (reconnectError) {
-            console.error('❌ Reconnection attempt failed:', reconnectError.message);
-          }
         }
-      }, 5000); // 5 seconds (ULTRA aggressive keep-alive for instant response)
-
-      // Clean up interval on process exit
-      process.on('SIGINT', () => {
-        clearInterval(keepAliveInterval);
-      });
+      }, 30000); // 30 seconds - not too aggressive
       
+      // Clean up on process exit
       process.on('SIGTERM', () => {
         clearInterval(keepAliveInterval);
+        mongoose.connection.close();
       });
     }
     
-    // Test the connection with a simple query
-    try {
-      const testResult = await mongoose.connection.db.admin().ping();
-      console.log('🏓 Database ping result:', testResult);
-    } catch (pingError) {
-      console.log('⚠️ Database ping test failed, but connection is established:', pingError.message);
-    }
+    return cachedConnection;
     
   } catch (error) {
-    console.error('❌ Database connection error details:', {
-      message: error.message,
-      name: error.name,
-      code: error.code,
-      errno: error.errno,
-      syscall: error.syscall,
-      hostname: error.hostname,
-      port: error.port,
-      stack: error.stack,
-      timestamp: new Date().toISOString()
-    });
+    console.error('❌ Database connection error:', error.message);
+    cachedConnection = null;
     
-    // Check if it's a network error
-    if (error.name === 'MongoNetworkError') {
-      console.error('🌐 Network error - check your internet connection and MongoDB server status');
-    } else if (error.name === 'MongoServerSelectionError') {
-      console.error('🔍 Server selection error - MongoDB server might be down or unreachable');
+    // Provide helpful error messages
+    if (error.name === 'MongoServerSelectionError') {
+      console.error('🔍 Cannot connect to MongoDB - server unreachable or timed out');
     } else if (error.name === 'MongoParseError') {
-      console.error('📝 Parse error - check your MongoDB URI format');
+      console.error('📝 Invalid MongoDB URI format');
     } else if (error.name === 'MongoAuthenticationError') {
-      console.error('🔐 Authentication error - check your MongoDB credentials');
+      console.error('🔐 MongoDB authentication failed - check credentials');
     }
     
-    console.log('🔄 Continuing without database for testing purposes...');
-    throw error; // Re-throw to be caught by app.js
+    throw error;
   }
 };
 
-// Connection warmup function for serverless environments
+// Simple warmup function
 const warmupConnection = async () => {
   try {
     if (mongoose.connection.readyState === 1) {
-      // Perform a simple query to warm up the connection
       await mongoose.connection.db.admin().ping();
-      console.log('🔥 Database connection warmed up successfully');
+      console.log('🔥 Connection warmed up');
       return true;
     } else {
-      console.log('⚠️ Database not connected, attempting connection...');
       await connectDB();
       return true;
     }
   } catch (error) {
-    console.error('❌ Connection warmup failed:', error.message);
+    console.error('❌ Warmup failed:', error.message);
     return false;
   }
 };
 
-// Export both functions
 module.exports = { connectDB, warmupConnection };
-
-

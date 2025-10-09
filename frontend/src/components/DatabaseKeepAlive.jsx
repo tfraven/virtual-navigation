@@ -2,42 +2,29 @@ import { useEffect } from 'react';
 
 const DatabaseKeepAlive = () => {
   useEffect(() => {
-    // ULTRA-AGGRESSIVE database wakeup when user visits website
-    const wakeupDatabase = async () => {
+    // Simple database ping when user visits website
+    const pingDatabase = async () => {
       try {
-        // First try the ultra-aggressive wakeup endpoint
-        const wakeupResponse = await fetch('/api/wakeup', {
+        const response = await fetch('/api/ping', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
           },
         });
         
-        if (wakeupResponse.ok) {
-          console.log('🚀 Database ULTRA-AGGRESSIVELY woken up from frontend!');
-        } else {
-          // Fallback to regular ping
-          const pingResponse = await fetch('/api/ping', {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          });
-          
-          if (pingResponse.ok) {
-            console.log('💓 Database pinged from frontend - keeping awake!');
-          }
+        if (response.ok) {
+          console.log('💓 Database ping successful');
         }
       } catch (error) {
-        console.log('Database wakeup failed (this is normal if backend is not running locally):', error.message);
+        // Silently fail - this is normal if backend is not running
       }
     };
 
-    // Wake up database immediately
-    wakeupDatabase();
+    // Ping once when user visits
+    pingDatabase();
 
-    // Set up interval to wake up database every 30 seconds while user is on the website
-    const interval = setInterval(wakeupDatabase, 30000);
+    // Set up interval to ping every 60 seconds while user is on the website
+    const interval = setInterval(pingDatabase, 60000); // 60 seconds - balanced approach
 
     // Cleanup interval when component unmounts
     return () => {
