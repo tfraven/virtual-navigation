@@ -397,7 +397,7 @@ const LocationModal = ({ location, onSave, onClose }) => {
                 <div className="absolute inset-0 bg-white/60 rounded-xl flex items-center justify-center z-10">
                   <span className="flex items-center gap-2 text-gray-700">
                     <span className="animate-spin rounded-full h-5 w-5 border-2 border-gray-700 border-t-transparent"></span>
-                    Saving...
+                    Saving....
                   </span>
                 </div>
               )}
