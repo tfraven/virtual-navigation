@@ -39,7 +39,6 @@ const conn = await mongoose.connect(process.env.MONGODB_URI, {
   
   // Serverless optimizations
   bufferCommands: true,
-  bufferMaxEntries: 0, // Disable mongoose buffering
   retryWrites: true,
   w: 'majority',
   
@@ -48,7 +47,6 @@ const conn = await mongoose.connect(process.env.MONGODB_URI, {
   zlibCompressionLevel: 6,
   
   // Connection management
-  directConnection: false,
   retryReads: true,
   readPreference: 'primary'
 });

@@ -97,9 +97,9 @@ router.get('/wakeup', async (req, res) => {
         maxIdleTimeMS: 30000,
         heartbeatFrequencyMS: 2000,
         bufferCommands: true,
-        bufferMaxEntries: 0,
         retryWrites: true,
-        w: 'majority'
+        w: 'majority',
+        retryReads: true
       });
     }
     
