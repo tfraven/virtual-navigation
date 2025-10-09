@@ -45,10 +45,21 @@ const CampusMap = () => {
     const fetchLocations = async () => {
       try {
         setLoading(true);
+        setError(null);
+        console.log('🗺️ Fetching locations for campus map...');
         const response = await locationsAPI.getAllLocations();
-        setLocations(response.data.data.locations);
+        console.log('📍 Locations response:', response.data);
+        
+        const locationsData = response.data.data.locations;
+        console.log(`✅ Loaded ${locationsData.length} locations:`, locationsData.map(l => ({
+          name: l.name,
+          coordinates: l.coordinates,
+          department: l.department
+        })));
+        
+        setLocations(locationsData);
       } catch (err) {
-        console.error('Error fetching locations:', err);
+        console.error('❌ Error fetching locations:', err);
         setError('Failed to load locations. Please try again later.');
       } finally {
         setLoading(false);
@@ -74,6 +85,9 @@ const CampusMap = () => {
     const matchesCategory = selectedCategory === 'all' || location.department.toLowerCase().includes(selectedCategory.toLowerCase());
     return matchesSearch && matchesCategory;
   });
+
+  // Debug log for filtered locations
+  console.log(`🔍 Filtered ${filteredLocations.length} locations from ${locations.length} total locations`);
 
   const handleMarkerClick = (location) => {
     setSelectedLocation(location);
@@ -255,49 +269,57 @@ const CampusMap = () => {
             </div>
 
             {/* Enhanced Location Markers */}
-            {filteredLocations.map((location, index) => {
-              const lat = location?.coordinates?.latitude;
-              const lng = location?.coordinates?.longitude;
-              
-              // Debug logging for coordinates
-              if (process.env.NODE_ENV === 'development') {
-                console.log(`Location: ${location.name}, Lat: ${lat}, Lng: ${lng}`);
-              }
-              
-              if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) {
-                console.warn(`Invalid coordinates for location ${location.name}:`, { lat, lng });
-                return null;
-              }
-              const pos = projectToPercent(lat, lng);
-              return (
-                <div
-                  key={location._id}
-                  className="map-marker-wrapper"
-                  style={{
-                    ...pos,
-                    animationDelay: `${index * 0.1}s`
-                  }}
-                  onClick={() => handleMarkerClick(location)}
-                  title={`${location.name} - ${location.department}`}
-                >
-                  <div className={`map-marker ${getCategoryColor(location.department)}`}>
-                    <div className="marker-pulse"></div>
-                    <div className="marker-icon">
-                      <Map size={16} />
-                    </div>
-                    {/* Show location name on hover in responsive mode */}
-                    <div className="marker-label">
-                      <span className="marker-name">{location.name}</span>
-                      <span className="marker-dept">{location.department}</span>
-                    </div>
-                    {/* Mobile hover tooltip */}
-                    <div className="marker-tooltip">
-                      <span>{location.name}</span>
+            {filteredLocations.length > 0 ? (
+              filteredLocations.map((location, index) => {
+                const lat = location?.coordinates?.latitude;
+                const lng = location?.coordinates?.longitude;
+                
+                // Debug logging for coordinates
+                console.log(`🗺️ Rendering location: ${location.name}, Lat: ${lat}, Lng: ${lng}`);
+                
+                if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) {
+                  console.warn(`⚠️ Invalid coordinates for location ${location.name}:`, { lat, lng });
+                  return null;
+                }
+                const pos = projectToPercent(lat, lng);
+                return (
+                  <div
+                    key={location._id}
+                    className="map-marker-wrapper"
+                    style={{
+                      ...pos,
+                      animationDelay: `${index * 0.1}s`
+                    }}
+                    onClick={() => handleMarkerClick(location)}
+                    title={`${location.name} - ${location.department}`}
+                  >
+                    <div className={`map-marker ${getCategoryColor(location.department)}`}>
+                      <div className="marker-pulse"></div>
+                      <div className="marker-icon">
+                        <Map size={16} />
+                      </div>
+                      {/* Show location name on hover in responsive mode */}
+                      <div className="marker-label">
+                        <span className="marker-name">{location.name}</span>
+                        <span className="marker-dept">{location.department}</span>
+                      </div>
+                      {/* Mobile hover tooltip */}
+                      <div className="marker-tooltip">
+                        <span>{location.name}</span>
+                      </div>
                     </div>
                   </div>
+                );
+              })
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center z-10">
+                <div className="text-center bg-white bg-opacity-90 rounded-lg p-6 shadow-lg">
+                  <MapPin size={48} className="text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">No Locations Found</h3>
+                  <p className="text-gray-500">Try adjusting your search or filter criteria</p>
                 </div>
-              );
-            })}
+              </div>
+            )}
 
 
             {/* Interactive Instructions */}

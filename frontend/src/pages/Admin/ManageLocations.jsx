@@ -323,24 +323,24 @@ const ManageLocations = () => {
               </div>
 
               {/* Actions */}
-              <div className="flex gap-2">
+              <div className="flex gap-2 location-card-actions">
                 <Link
                   to={`/location/${location._id}`}
-                  className="btn btn-outline text-xs px-3 py-2 flex items-center gap-1 flex-1"
+                  className="btn btn-outline text-xs px-4 py-2 flex items-center gap-1 min-w-[80px] justify-center"
                 >
                   <Eye size={14} />
                   Preview
                 </Link>
                 <button
                   onClick={() => handleEditLocation(location)}
-                  className="btn btn-primary text-xs px-3 py-2 flex items-center gap-1 flex-1"
+                  className="btn btn-primary text-xs px-4 py-2 flex items-center gap-1 min-w-[70px] justify-center"
                 >
                   <Edit3 size={14} />
                   Edit
                 </button>
                 <button
                   onClick={() => handleDeleteLocation(location._id)}
-                  className="p-2 text-red-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors"
+                  className="p-2 text-red-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors min-w-[40px] flex items-center justify-center"
                   title="Delete Location"
                 >
                   <Trash2 size={16} />

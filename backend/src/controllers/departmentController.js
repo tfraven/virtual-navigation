@@ -122,18 +122,8 @@ const deleteDepartment = async (req, res) => {
 
 const getDepartmentStats = async (req, res) => {
   try {
-    // Check database connection first
-    const mongoose = require('mongoose');
-    if (mongoose.connection.readyState !== 1) {
-      console.log(`❌ Database not ready for department stats. State: ${mongoose.connection.readyState}`);
-      return res.status(503).json({
-        success: false,
-        message: 'Database connection not available. Please try again later.',
-        statusCode: 503,
-        databaseState: mongoose.connection.readyState
-      });
-    }
-
+    console.log('📊 Fetching department stats...');
+    
     const departments = await Department.find({ isActive: true }).populate('head', 'name email');
     const activeDepartments = departments.filter(dept => dept.isActive).length;
     
@@ -153,6 +143,8 @@ const getDepartmentStats = async (req, res) => {
         };
       })
     );
+    
+    console.log(`✅ Department stats: ${activeDepartments} active departments`);
     
     res.json(formatSuccessResponse({ 
       totalDepartments: departments.length, 

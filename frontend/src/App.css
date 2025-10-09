@@ -3665,6 +3665,71 @@ button.text-white:hover {
   color: white !important;
 }
 
+/* Location card action buttons - ensure proper spacing */
+.location-card-actions {
+  display: flex !important;
+  gap: 0.5rem !important;
+  align-items: center !important;
+}
+
+.location-card-actions .btn-outline,
+.location-card-actions .btn-primary {
+  min-width: 80px !important;
+  max-width: 90px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  padding: 0.5rem 1rem !important;
+  font-size: 0.75rem !important;
+}
+
+.location-card-actions .btn-outline {
+  min-width: 85px !important; /* Slightly wider for "Preview" text */
+}
+
+.location-card-actions .btn-primary {
+  min-width: 70px !important; /* Slightly narrower for "Edit" text */
+}
+
+.location-card-actions button[title="Delete Location"] {
+  min-width: 40px !important;
+  max-width: 40px !important;
+  padding: 0.5rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Responsive adjustments for location card actions */
+@media (max-width: 640px) {
+  .location-card-actions {
+    gap: 0.375rem !important;
+  }
+  
+  .location-card-actions .btn-outline,
+  .location-card-actions .btn-primary {
+    min-width: 75px !important;
+    max-width: 80px !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.7rem !important;
+  }
+  
+  .location-card-actions .btn-outline {
+    min-width: 80px !important;
+  }
+  
+  .location-card-actions .btn-primary {
+    min-width: 65px !important;
+  }
+  
+  .location-card-actions button[title="Delete Location"] {
+    min-width: 36px !important;
+    max-width: 36px !important;
+    padding: 0.375rem !important;
+  }
+}
+
 /* Contact page responsive improvements */
 @media (max-width: 640px) {
   .contact-page .container {

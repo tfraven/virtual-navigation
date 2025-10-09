@@ -49,23 +49,7 @@ const getAllLocations = async (req, res) => {
       }
     }
 
-    // Graceful fallback when DB is not connected (e.g., missing env on serverless)
-    const mongoose = require('mongoose');
-    if (mongoose.connection.readyState !== 1) {
-      // Try to return cached data even if DB is down
-      const cachedData = getCachedLocations();
-      if (cachedData) {
-        console.log('⚠️ Database down, returning cached locations');
-        return res.json(cachedData);
-      }
-      
-      return res.json(
-        formatSuccessResponse(
-          { locations: [], pagination: { page: parseInt(page), limit: limitNumber, total: 0, pages: 0 } },
-          'Database not connected; returning empty locations'
-        )
-      );
-    }
+    console.log('📍 Fetching locations from database...');
 
     // Build optimized query
     const filter = {};
@@ -83,6 +67,8 @@ const getAllLocations = async (req, res) => {
       .lean(); // Use lean() for better performance
     
     const total = await Location.countDocuments(filter);
+    
+    console.log(`✅ Found ${locations.length} locations (total: ${total})`);
     
     const result = formatSuccessResponse(
       { locations, pagination: { page: parseInt(page), limit: limitNumber, total, pages: Math.ceil(total / limitNumber) } }, 
@@ -321,18 +307,8 @@ const getLocationsByDepartment = async (req, res) => {
 
 const getLocationStats = async (req, res) => {
   try {
-    // Check database connection first
-    const mongoose = require('mongoose');
-    if (mongoose.connection.readyState !== 1) {
-      console.log(`❌ Database not ready for location stats. State: ${mongoose.connection.readyState}`);
-      return res.status(503).json({
-        success: false,
-        message: 'Database connection not available. Please try again later.',
-        statusCode: 503,
-        databaseState: mongoose.connection.readyState
-      });
-    }
-
+    console.log('📊 Fetching location stats...');
+    
     const stats = await Location.aggregate([{ $match: { isActive: true } }, { $group: { _id: '$department', count: { $sum: 1 } } }, { $sort: { count: -1 } }]);
     const totalLocations = await Location.countDocuments({ isActive: true });
     
@@ -344,13 +320,15 @@ const getLocationStats = async (req, res) => {
       createdAt: { $gte: oneWeekAgo } 
     });
     
+    console.log(`✅ Location stats: ${totalLocations} total, ${newLocationsThisWeek} new this week`);
+    
     res.json(formatSuccessResponse({ 
       totalLocations, 
       newLocationsThisWeek,
       departmentDistribution: stats 
     }, 'Location statistics retrieved successfully'));
   } catch (error) {
-    console.error('Get location stats error:', error);
+    console.error('❌ Get location stats error:', error);
     res.status(500).json(formatErrorResponse('Server error retrieving location statistics', 500));
   }
 };
